@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <meta name="robots" content="noindex">
+  <title>Account – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+
+<style id="username-inline-styles">
+.page-account .profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.page-account #logout {
+  transition: color .2s;
+}
+
+.page-account .profile-avatar {
+  cursor: pointer;
+  transition: opacity .2s;
+}
+
+.page-account .profile-avatar:hover {
+  opacity: .7;
+}
+
+.page-account #logout:hover,
+.page-account #logout:focus-visible {
+  color: #ed4245;
+  outline: none;
+}
+
+#remove-avatar-button {
+  color: #ed4245;
+}
+
+.page-account #logout:hover,
+.page-account #logout:active {
+  transform: translateY(1px);
+}
+.page-account a,
+.page-account .link-btn {
+  text-decoration: none;
+}
+.page-account .link-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.page-account .connection-info {
+  align-items: center;
+}
+.page-account .connection-status:empty {
+  display: none;
+}
+.page-account .connection-details {
+  text-align: left;
+  align-items: flex-start;
+  justify-content: center;
+}
+.page-account .change-password-row {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+.page-account .account-divider {
+  width: 70%;
+  border: 0;
+  border-top: 2px solid #4a4a4a;
+  border-radius: 2px;
+  margin: 2.25rem auto 1.5rem;
+}
+#change-avatar-dialog {
+  width: min(92vw, 460px);
+  border-radius: 0;
+}
+.avatar-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  margin: 1rem 0;
+  border: 2px dashed #4a4a4a;
+  border-radius: 0;
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.avatar-drop:hover,
+.avatar-drop.dragover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.page-account .username-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.page-account .username-edit-btn:hover,
+.page-account .username-edit-btn:focus-visible {
+  color: var(--accent);
+}
+.page-account .username-inline-input {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  field-sizing: content;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+}
+</style>
+
+</head>
+
+<body class="page-login page-account">
+
+  <% include "/partials/back.html" %>
+
+  <main class="page">
+    <div class="content">
+
+      <h1><span>Account</span></h1>
+
+      <div class="profile" id="profile" hidden>
+        <img id="avatar" class="profile-avatar" alt="Profile picture">
+
+        <div>
+          <div class="profile-name-row">
+        <div class="profile-name" id="name"></div>
+        <button type="button" class="username-edit-btn" id="username-edit"
+                aria-label="Edit username" title="Edit username">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+               stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+          </svg>
+        </button>
+      </div>
+          <div class="profile-meta" id="meta"></div>
+        </div>
+      </div>
+
+      <p id="legacy" class="account-note" hidden>
+        You are logged in with an old session.
+        <a href="/login?to=%2Faccount">Log in with your username and password</a>
+        to manage your account.
+      </p>
+
+<p class="change-password-row">
+  <button type="button" class="link-btn" id="change-password"
+          onclick="location.href='/account/change-password'">Change password</button>
+</p>
+<hr class="account-divider">
+
+      <section class="connections" id="connections">
+
+  <p class="account-note" id="connections-error" hidden></p>
+
+  <div class="connection" id="connection-discord">
+    <div class="connection-info">
+      <img
+        class="connection-icon"
+        src="/assets/icons/discord.svg"
+        alt="Discord"
+      >
+      <div class="connection-details">
+        <strong>Discord</strong>
+        <span class="connection-status" id="discord-status"></span>
+      </div>
+    </div>
+
+    <button type="button" class="link-btn" id="discord-connect">
+      Connect
+    </button>
+  </div>
+
+  <div class="connection" id="connection-steam">
+    <div class="connection-info">
+      <img
+        class="connection-icon"
+        src="/assets/icons/steam.svg"
+        alt="Steam"
+      >
+      <div class="connection-details">
+        <strong>Steam</strong>
+        <span class="connection-status" id="steam-status"></span>
+      </div>
+    </div>
+
+    <button type="button" class="link-btn" id="steam-connect">
+      Connect
+    </button>
+  </div>
+
+  <div class="connection" id="connection-xbox">
+    <div class="connection-info">
+      <img
+        class="connection-icon"
+        src="/assets/icons/xbox.svg"
+        alt="Xbox"
+      >
+      <div class="connection-details">
+        <strong>XBOX</strong>
+        <span class="connection-status" id="xbox-status"></span>
+      </div>
+    </div>
+
+    <button type="button" class="link-btn" id="xbox-connect">
+      Connect
+    </button>
+  </div>
+
+  <div class="connection" id="connection-spotify">
+    <div class="connection-info">
+      <img
+        class="connection-icon"
+        src="/assets/icons/spotify.svg"
+        alt="Spotify"
+      >
+      <div class="connection-details">
+        <strong>Spotify</strong>
+        <span class="connection-status" id="spotify-status"></span>
+      </div>
+    </div>
+
+    <button type="button" class="link-btn" id="spotify-connect">
+      Connect
+    </button>
+  </div>
+
+  <div class="connection" id="connection-youtube">
+    <div class="connection-info">
+      <img
+        class="connection-icon"
+        src="/assets/icons/youtube.svg"
+        alt="YouTube"
+      >
+      <div class="connection-details">
+        <strong>YouTube</strong>
+        <span class="connection-status" id="youtube-status"></span>
+      </div>
+    </div>
+
+    <button type="button" class="link-btn" id="youtube-connect">
+      Connect
+    </button>
+  </div>
+
+</section>
+
+      <p class="logout-row">
+        <button type="button" class="link-btn" id="logout">Log out</button>
+      </p>
+
+    </div>
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    const placeholder = name => "data:image/svg+xml," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a2a2a"/>' +
+      '<text x="32" y="43" text-anchor="middle" font-family="sans-serif" font-size="32" font-weight="700" fill="#cfff04">' +
+      String(name || "?").charAt(0).toUpperCase().replace(/[<>&"]/g, "?") + "</text></svg>");
+
+    function render(user) {
+      $("name").textContent = user.username;
+
+      $("meta").textContent =
+        (user.role ? user.role[0].toUpperCase() + user.role.slice(1) : "Member") +
+        (user.created ? " · joined " + String(user.created).slice(0, 10) : "");
+
+      $("avatar").src = user.avatar || placeholder(user.username);
+
+      $("avatar").onerror = () => {
+        $("avatar").onerror = null;
+        $("avatar").src = placeholder(user.username);
+      };
+    }
+
+    async function load() {
+      let response;
+
+      try {
+        response = await fetch("/login/account", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+      } catch {
+        return;
+      }
+
+      if (response.status === 401) {
+        location.replace("/login?to=%2Faccount");
+        return;
+      }
+
+      if (!response.ok) return;
+
+      const user = await response.json();
+
+      if (!/^u\d+$/.test(String(user.id))) {
+        $("legacy").hidden = false;
+        return;
+      }
+
+      render(user);
+      $("profile").hidden = false;
+      loadConnections();
+    }
+
+    // Logout
+
+    $("logout").addEventListener("click", event => {
+      event.preventDefault();
+
+      const f = document.createElement("form");
+      f.method = "POST";
+      f.action = "/login/logout?action=logout";
+
+      document.body.appendChild(f);
+      f.submit();
+    });
+
+    // Connected accounts
+
+    const connectionsError = $("connections-error");
+
+    // Providers whose linking is built. The others show "Coming soon".
+    const LIVE = ["discord", "spotify", "steam", "xbox"];
+
+    const NAMES = { discord: "Discord", spotify: "Spotify", steam: "Steam", xbox: "Xbox" };
+
+    function messages(provider) {
+      const n = NAMES[provider];
+      return {
+        linked: n + " linked.",
+        cancelled: "Linking cancelled.",
+        taken: "That " + n + " account is already linked to another member.",
+        error: "Something went wrong while linking " + n + ". Try again."
+      };
+    }
+
+    function showNote(text) {
+      connectionsError.textContent = text;
+      connectionsError.hidden = false;
+    }
+
+    function connection(provider, data) {
+      const status = $(provider + "-status");
+      const button = $(provider + "-connect");
+
+      if (!LIVE.includes(provider)) {
+        status.textContent = "";
+        button.textContent = "Connect";
+        button.disabled = true;
+        return;
+      }
+
+      if (data) {
+        status.textContent = data.name +
+          (provider === "discord" ? " (" + (data.role || "unauthorized") + ")" : "");
+
+        button.textContent = "Disconnect";
+        button.onclick = () => disconnect(provider);
+      } else {
+        status.textContent = "Not connected";
+        button.textContent = "Connect";
+
+        button.onclick = () => {
+          location.href = "/link/" + provider;
+        };
+      }
+    }
+
+    async function loadConnections() {
+      connectionsError.hidden = true;
+
+      try {
+        const response = await fetch("/link/status", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not load connected accounts.");
+        }
+
+        const data = await response.json();
+
+        connection("discord", data.discord);
+        if (data.discord) {
+          fetch("/link/discord/sync", { credentials: "same-origin", cache: "no-store" })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => { if (d && d.name) $("discord-status").textContent = d.name + " (" + d.role + ")"; })
+            .catch(() => {});
+        }
+        connection("steam", data.steam);
+        if (data.steam) {
+          fetch("/link/steam/sync", { credentials: "same-origin", cache: "no-store" })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => { if (d && d.name) $("steam-status").textContent = d.name; })
+            .catch(() => {});
+        }
+        connection("xbox", data.xbox);
+        connection("spotify", data.spotify);
+        if (data.spotify) {
+          fetch("/link/spotify/sync", { credentials: "same-origin", cache: "no-store" })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => { if (d && d.name) $("spotify-status").textContent = d.name; })
+            .catch(() => {});
+        }
+        connection("youtube", data.youtube);
+
+        const params = new URLSearchParams(location.search);
+        for (const p of LIVE) {
+          const result = params.get(p);
+          const msg = result && messages(p)[result];
+          if (msg) {
+            showNote(msg);
+            history.replaceState(null, "", location.pathname);
+            break;
+          }
+        }
+      } catch (error) {
+        showNote(error.message);
+      }
+    }
+
+    function disconnect(provider) {
+      if (!confirm("Disconnect " + provider + " from your account?")) {
+        return;
+      }
+
+      const f = document.createElement("form");
+      f.method = "POST";
+      f.action = "/unlink/" + provider;
+
+      document.body.appendChild(f);
+      f.submit();
+    }
+
+    load();
+  </script>
+
+<script id="username-editor-script">
+(() => {
+  const name = document.getElementById("name");
+  const edit = document.getElementById("username-edit");
+
+  if (!name || !edit) return;
+
+  let original = "";
+  let saveCurrent = null;
+
+  function restorePencil() {
+    edit.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>`;
+    edit.setAttribute("aria-label", "Edit username");
+    edit.title = "Edit username";
+  }
+
+  edit.addEventListener("click", () => {
+    if (name.querySelector("input")) {
+      if (saveCurrent) saveCurrent();
+      return;
+    }
+
+    original = name.textContent.trim();
+
+    const input = document.createElement("input");
+    input.className = "username-inline-input";
+    input.value = original;
+    input.maxLength = 24;
+    input.minLength = 3;
+    input.setAttribute("aria-label", "Edit username");
+
+    name.textContent = "";
+    name.appendChild(input);
+    edit.hidden = false;
+    edit.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v6h8V4"/><path d="M8 20v-6h8v6"/></svg>`;
+    edit.setAttribute("aria-label", "Save username");
+    edit.title = "Save username";
+
+    input.focus();
+    input.select();
+
+    async function save() {
+      const username = input.value.trim();
+
+      if (username === original) {
+        name.textContent = original;
+        restorePencil();
+        return;
+      }
+
+      input.disabled = true;
+
+      try {
+        const response = await fetch("/login/change-username", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username })
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(result.error || "Couldn't update username.");
+        }
+
+        name.textContent = result.username;
+
+        const header = document.getElementById("account-display-name");
+        if (header) header.textContent = result.username;
+
+        restorePencil();
+      } catch (error) {
+        input.disabled = false;
+        input.focus();
+        alert(error.message);
+      }
+    }
+
+    saveCurrent = save;
+
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        save();
+      }
+
+      if (event.key === "Escape") {
+        name.textContent = original;
+        restorePencil();
+      }
+    });
+
+    input.addEventListener("blur", () => {
+      // Keep editing active until Enter or Escape.
+    });
+  });
+})();
+</script>
+
+<dialog id="change-avatar-dialog">
+  <form id="change-avatar-form">
+    <div class="quote-dialog-header">
+      <h2>Change profile picture</h2>
+      <button type="button" id="cancel-avatar-button" aria-label="Cancel and close">&times;</button>
+    </div>
+
+    <label class="avatar-drop" id="avatar-drop">
+      <input type="file" id="avatar-file" name="avatar" accept="image/png,image/jpeg,image/webp" hidden>
+      <span id="avatar-drop-text">Drop an image here or click to choose</span>
+    </label>
+
+    <div class="quote-admin-actions">
+      <button type="submit" id="save-avatar-button">Save</button>
+      <button type="button" id="remove-avatar-button">Remove</button>
+    </div>
+
+    <p id="avatar-form-status" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+<script id="change-avatar-dialog-script">
+(() => {
+  const avatar = document.getElementById("avatar");
+  const dialog = document.getElementById("change-avatar-dialog");
+  const form = document.getElementById("change-avatar-form");
+  const fileInput = document.getElementById("avatar-file");
+  const status = document.getElementById("avatar-form-status");
+  const saveButton = document.getElementById("save-avatar-button");
+  const removeButton = document.getElementById("remove-avatar-button");
+
+  if (!avatar || !dialog || !form) return;
+
+  document.getElementById("cancel-avatar-button").addEventListener("click", () => {
+    dialog.close();
+  });
+
+  const dropZone = document.getElementById("avatar-drop");
+  const dropText = document.getElementById("avatar-drop-text");
+  const defaultText = dropText.textContent;
+
+  avatar.style.cursor = "pointer";
+  avatar.addEventListener("click", () => {
+    fileInput.value = "";
+    dropText.textContent = defaultText;
+    status.textContent = "";
+    dialog.showModal();
+  });
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) dropText.textContent = fileInput.files[0].name;
+  });
+
+  ["dragenter", "dragover"].forEach(type =>
+    dropZone.addEventListener(type, event => {
+      event.preventDefault();
+      dropZone.classList.add("dragover");
+    })
+  );
+
+  ["dragleave", "drop"].forEach(type =>
+    dropZone.addEventListener(type, event => {
+      event.preventDefault();
+      dropZone.classList.remove("dragover");
+    })
+  );
+
+  dropZone.addEventListener("drop", event => {
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      status.textContent = "Only PNG, JPEG or WebP images.";
+      return;
+    }
+    fileInput.files = event.dataTransfer.files;
+    dropText.textContent = file.name;
+    status.textContent = "";
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const file = fileInput.files[0];
+    if (!file) {
+      status.textContent = "Choose an image first.";
+      return;
+    }
+
+    saveButton.disabled = true;
+    removeButton.disabled = true;
+    status.textContent = "Uploading picture...";
+
+    try {
+      const response = await fetch("/login/avatar", {
+        method: "POST",
+        body: file
+      });
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.error || "Couldn't upload the picture.");
+
+      avatar.src = result.avatar;
+      dialog.close();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+      removeButton.disabled = false;
+    }
+  });
+
+  removeButton.addEventListener("click", async () => {
+    removeButton.disabled = true;
+    saveButton.disabled = true;
+    status.textContent = "Removing picture...";
+
+    try {
+      const response = await fetch("/login/avatar", { method: "DELETE" });
+      const result = await response.json();
+
+      if (!response.ok) throw new Error(result.error || "Couldn't remove the picture.");
+
+      dialog.close();
+      window.location.reload();
+    } catch (error) {
+      status.textContent = error.message;
+      removeButton.disabled = false;
+      saveButton.disabled = false;
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

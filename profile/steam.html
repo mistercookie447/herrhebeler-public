@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+.pf{max-width:1100px;margin:0 auto;padding:48px 24px;text-align:left}
+.pf a{color:#66c0f4}
+.pf header{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-bottom:32px}
+.pf h1{margin:0;font-size:48px;overflow-wrap:anywhere}
+.pf h2{margin:32px 0 8px}
+.pf img{width:112px;height:112px;object-fit:cover}
+.pf .muted{color:#aaa}
+.pf .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #333}
+.pf .bar{height:6px;background:#66c0f4}
+.pf .big{background:#66c0f4;color:#191919;padding:32px;display:flex;flex-wrap:wrap;gap:24px 72px;align-items:flex-end}
+.pf .big b{display:block;font-size:48px;line-height:1.1}
+.pf .cols{display:flex;flex-wrap:wrap;gap:0 40px}
+.pf .cols>div{flex:1 1 300px;min-width:0}
+.pf .cards{display:flex;flex-wrap:wrap;gap:16px}
+.pf .card{flex:1 1 200px;border:2px dashed #555;padding:24px;color:#aaa}
+.pf a.card{border:2px solid #66c0f4;text-decoration:none;color:#f2f2f2}
+.pf .card strong{display:block;font-size:24px}
+.pf .scroll{max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+<% include "/partials/back.html" %>
+<main class="pf">
+<header id="head"></header>
+<div id="content" class="muted">Loading…</div>
+</main>
+<% include "/partials/footer.html" %>
+<script>
+const name = location.pathname.split('/')[2];
+const content = document.getElementById('content');
+const head = document.getElementById('head');
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function header(src, title, sub) {
+  if (src) { const i = el('img'); i.src = src; i.alt = ''; head.append(i); }
+  const d = el('div');
+  d.append(el('h1', title));
+  if (sub) d.append(el('div', sub, 'muted'));
+  head.append(d);
+  document.title = title + ' | herrhebeler.de';
+}
+async function load(path) {
+  const r = await fetch('/profile-api/' + name + path);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Could not load this profile (' + r.status + ').');
+  return d;
+}
+function fail(e) { content.textContent = e.message; }
+const ok = s => s && s.status === 'ok';
+const hours = m => Math.round(m / 60).toLocaleString('en') + ' h';
+const count = (s, f) => ok(s) ? String(f(s.data)) : 'Not available';
+
+function section(parent, title, rows) {
+  parent.append(el('h2', title));
+  const box = el('div', undefined, rows.length > 8 ? 'scroll' : '');
+  if (!rows.length) box.append(el('div', 'Nothing to show', 'muted'));
+  for (const [left, right, bar] of rows) {
+    const row = el('div', undefined, 'row');
+    row.append(el('span', left), el('span', right));
+    box.append(row);
+    if (bar) { const b = el('div', undefined, 'bar'); b.style.width = bar + '%'; box.append(b); }
+  }
+  parent.append(box);
+}
+
+load('/steam').then(d => {
+  const p = d.profile.data;
+  const bans = ok(d.bans) ? d.bans.data : null;
+  const banned = bans && (bans.VACBanned || bans.CommunityBanned || bans.NumberOfGameBans || bans.EconomyBan !== 'none');
+  header(p.avatarfull, p.personaname,
+    [count(d.level, v => 'Level ' + v), 'SteamID ' + d.steamId,
+     bans ? (banned ? 'Has bans' : 'No bans') : 'Bans unknown'].join(', '));
+
+  const games = d.ownedGames.data.games || [];
+  const minutes = games.reduce((n, g) => n + g.playtime_forever, 0);
+  const big = el('div', undefined, 'big');
+  const price = ok(d.pricePerHour) && d.pricePerHour.data.perHour != null ? d.pricePerHour.data.perHour : null;
+  for (const [value, label] of [
+    [hours(minutes), 'on record'],
+    [d.ownedGames.data.game_count, 'owned games'],
+    [price === null ? 'n/a' : '€' + price.toFixed(2), 'average price per hour']
+  ]) {
+    const box = el('div');
+    box.append(el('b', value), el('span', label));
+    big.append(box);
+  }
+
+  const cols = el('div', undefined, 'cols');
+  const left = el('div'), right = el('div');
+  cols.append(left, right);
+
+  const top = [...games].sort((a, b) => b.playtime_forever - a.playtime_forever).slice(0, 10)
+    .filter(g => g.playtime_forever);
+  section(left, 'Most played', top.map(g =>
+    [g.name, hours(g.playtime_forever), 100 * g.playtime_forever / top[0].playtime_forever]));
+  const recent = ok(d.recentGames) ? d.recentGames.data.games || [] : [];
+  section(left, 'Last two weeks', recent.map(g => [g.name, hours(g.playtime_2weeks)]));
+  section(left, 'Achievements', ok(d.achievements)
+    ? d.achievements.data.map(a => [a.name, a.unlocked + ' of ' + a.total]) : []);
+
+  const items = Object.values(d.inventory).filter(ok);
+  section(right, 'Collection', [
+    ['Friends', count(d.friends, v => v.length)],
+    ['Badges', count(d.badges, v => v.badges.length)],
+    ['Wishlist', count(d.wishlist, v => v.length)],
+    ['Inventory items', items.length ? String(items.reduce((n, s) => n + s.data, 0)) : 'Not available']
+  ]);
+  section(right, 'Groups', ok(d.groups) ? d.groups.data.map(g => [g.name || g.gid, '']) : []);
+  section(right, 'Friends', ok(d.friends) ? d.friends.data.map(f => [f.name || f.steamid, '']) : []);
+
+  content.className = '';
+  content.replaceChildren(big, cols);
+}).catch(fail);
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profiles | herrhebeler.de</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+.pf{max-width:1100px;margin:0 auto;padding:48px 24px;text-align:left}
+.pf a{color:#CFFF04}
+.pf header{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-bottom:32px}
+.pf h1{margin:0;font-size:48px;overflow-wrap:anywhere}
+.pf h2{margin:32px 0 8px}
+.pf img{width:112px;height:112px;object-fit:cover}
+.pf .muted{color:#aaa}
+.pf .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #333}
+.pf .bar{height:6px;background:#CFFF04}
+.pf .big{background:#CFFF04;color:#191919;padding:32px;display:flex;flex-wrap:wrap;gap:24px 72px;align-items:flex-end}
+.pf .big b{display:block;font-size:48px;line-height:1.1}
+.pf .cols{display:flex;flex-wrap:wrap;gap:0 40px}
+.pf .cols>div{flex:1 1 300px;min-width:0}
+.pf .cards{display:flex;flex-wrap:wrap;gap:16px}
+.pf .card{flex:1 1 200px;border:2px dashed #555;padding:24px;color:#aaa}
+.pf a.card{border:2px solid #CFFF04;text-decoration:none;color:#f2f2f2}
+.pf .card strong{display:block;font-size:24px}
+.pf .scroll{max-height:320px;overflow:auto}
+.pf .person{display:flex;align-items:center;gap:16px;border:2px solid #333;color:#f2f2f2}
+.pf a.person:hover,.pf a.person:focus-visible{border-color:#CFFF04}
+.pf .person img,.pf .initial{width:56px;height:56px;flex:none}
+.pf .initial{display:flex;align-items:center;justify-content:center;background:#2a2a2a;color:#CFFF04;font-size:24px}
+.pf .person strong{overflow-wrap:anywhere}
+.pf{width:100%;box-sizing:border-box;max-width:960px}
+.pf h1{text-align:center;font-size:56px;margin-bottom:8px}
+.pf .count{text-align:center;color:#aaa;margin:0 0 40px;min-height:1.5em}
+.pf .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
+.pf a.person{flex-direction:column;text-align:center;gap:14px;padding:28px 16px;background:#222;border:2px solid #222;transition:border-color .2s,transform .2s}
+.pf a.person:hover,.pf a.person:focus-visible{transform:translateY(-4px);border-color:#CFFF04}
+.pf .person img,.pf .initial{width:112px;height:112px;font-size:48px}
+.pf .person div{min-width:0;max-width:100%}
+.pf .person strong{font-size:22px;margin-bottom:8px}
+.pf .person span.tag{display:inline-block;font-size:14px;padding:2px 10px;border:1px solid #555;color:#aaa}
+.pf .person div:has(> span.tag){display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.pf .person span.tag.steam{border-color:#66c0f4;color:#66c0f4}
+.pf .person span.tag.xbox{border-color:#107c10;color:#70d66b}
+@media (prefers-reduced-motion:reduce){.pf a.person{transition:none;transform:none!important}}
+</style>
+</head>
+<body>
+<% include "/partials/back.html" %>
+<main class="pf">
+<h1>Profiles</h1>
+<p class="count" id="count"></p>
+<div id="content" class="muted">Loading…</div>
+</main>
+<% include "/partials/footer.html" %>
+<script>
+const content = document.getElementById('content');
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+fetch('/profile-api/').then(async r => {
+  if (!r.ok) throw new Error('Could not load the profiles (' + r.status + ').');
+  const cards = el('div', undefined, 'cards');
+  const people = await r.json();
+  document.getElementById('count').textContent = people.length + (people.length === 1 ? ' member' : ' members');
+  for (const p of people) {
+    const c = el('a', undefined, 'card person');
+    c.href = '/profile/' + p.username;
+    let pic = el('span', p.username[0].toUpperCase(), 'initial');
+    if (p.avatar) { pic = el('img'); pic.src = p.avatar; pic.alt = ''; }
+    const d = el('div');
+    d.append(el('strong', p.username));
+
+    const tags = el('div');
+    if (p.steam) tags.append(el('span', 'Steam', 'tag steam'));
+    if (p.xbox) tags.append(el('span', 'Xbox', 'tag xbox'));
+    if (tags.children.length) d.append(tags);
+    c.append(pic, d);
+    cards.append(c);
+  }
+  content.className = '';
+  content.replaceChildren(cards);
+}).catch(e => { content.textContent = e.message; });
+</script>
+</body>
+</html>

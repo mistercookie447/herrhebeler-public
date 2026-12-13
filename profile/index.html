@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+.pf{position:relative;max-width:1100px;margin:0 auto;padding:48px 24px;text-align:left}
+.pf a{color:#CFFF04}
+.pf header{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-bottom:32px}
+.pf h1{margin:0;font-size:48px;overflow-wrap:anywhere}
+.pf h2{margin:32px 0 8px}
+.pf img{width:112px;height:112px;object-fit:cover}
+.pf .muted{color:#aaa}
+.pf .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #333}
+.pf .bar{height:6px;background:#CFFF04}
+.pf .big{background:#CFFF04;color:#191919;padding:32px;display:flex;flex-wrap:wrap;gap:24px 72px;align-items:flex-end}
+.pf .big b{display:block;font-size:48px;line-height:1.1}
+.pf .cols{display:flex;flex-wrap:wrap;gap:0 40px}
+.pf .cols>div{flex:1 1 300px;min-width:0}
+.pf .cards{display:flex;flex-wrap:wrap;gap:16px}
+.pf .card{flex:1 1 200px;border:2px dashed #555;padding:24px;color:#aaa}
+.pf a.card{border:2px solid #CFFF04;text-decoration:none;color:#f2f2f2}
+.pf .card strong{display:block;font-size:24px}
+.pf .scroll{max-height:320px;overflow:auto}
+.pf a.acct{position:absolute;top:12px;right:24px;border:2px solid #CFFF04;padding:6px 14px;text-decoration:none;font-weight:600}
+.pf a.acct:hover{background:#CFFF04;color:#191919}
+
+.pf .accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 36px;
+}
+.pf .account-card {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  background: #202020;
+  border: 1px solid #444;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #fff;
+  transition: transform .2s, border-color .2s;
+}
+.pf .account-card:hover {
+  transform: translateY(-3px);
+}
+.pf .account-card.steam { border-color: #315875; }
+.pf .account-card.steam:hover { border-color: #66c0f4; }
+.pf .account-card.xbox { border-color: #28652e; }
+.pf .account-card.xbox:hover { border-color: #107c10; }
+.pf .account-mark {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+.pf .steam .account-mark {
+  background: #17364b;
+  color: #66c0f4;
+}
+.pf .xbox .account-mark {
+  background: #173c1c;
+  color: #52d35c;
+}
+.pf .account-mark img,
+.pf .account-mark svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+  object-fit: contain;
+}
+.pf .account-info { min-width: 0; }
+.pf .account-info strong {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+.pf .account-info span {
+  display: block;
+  color: #aaa;
+  overflow-wrap: anywhere;
+}
+
+</style>
+</head>
+<body>
+<% include "/partials/back.html" %>
+<main class="pf">
+<header id="head"></header>
+<div id="content" class="muted">Loading…</div>
+</main>
+<% include "/partials/footer.html" %>
+<script>
+const name = location.pathname.split('/')[2];
+const main = document.querySelector('main');
+const content = document.getElementById('content');
+const head = document.getElementById('head');
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function header(src, title, sub) {
+  if (src) { const i = el('img'); i.src = src; i.alt = ''; head.append(i); }
+  const d = el('div');
+  d.append(el('h1', title));
+  if (sub) d.append(el('div', sub, 'muted'));
+  head.append(d);
+  document.title = title + ' | herrhebeler.de';
+}
+
+async function load(path) {
+  const r = await fetch('/profile-api/' + name + path);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Could not load this profile (' + r.status + ').');
+  return d;
+}
+
+function fail(e) { content.textContent = e.message; }
+
+load('').then(p => {
+  header(p.avatar, p.username);
+
+  if (p.isOwner) {
+    const a = el('a', 'Edit account', 'acct');
+    a.href = 'https://www.herrhebeler.de/account';
+    main.append(a);
+  }
+
+  const accounts = el('div', undefined, 'accounts');
+
+  for (const [provider, title, mark, linked] of [
+    ['steam', 'Steam', 'STEAM', p.steam],
+    ['xbox', 'Xbox', 'XBOX', p.xbox]
+  ]) {
+    if (!linked) continue;
+
+    const card = el('a', undefined, 'account-card ' + provider);
+    card.href = '/profile/' + name + '/' + provider;
+
+    const badge = el('div', undefined, 'account-mark');
+
+    if (provider === 'xbox') {
+      const logo = el('img');
+      logo.src = '/assets/icons/xbox.svg';
+      logo.alt = 'Xbox';
+      badge.append(logo);
+    } else {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 32 33');
+      svg.setAttribute('aria-label', 'Steam');
+      svg.setAttribute('role', 'img');
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('fill', 'currentColor');
+      path.setAttribute('d', 'M18.102 12.129c0-0 0-0 0-0.001 0-1.564 1.268-2.831 2.831-2.831s2.831 1.268 2.831 2.831c0 1.564-1.267 2.831-2.831 2.831-0 0-0 0-0.001 0h0c-0 0-0 0-0.001 0-1.563 0-2.83-1.267-2.83-2.83 0-0 0-0 0-0.001v0zM24.691 12.135c0-2.081-1.687-3.768-3.768-3.768s-3.768 1.687-3.768 3.768c0 2.081 1.687 3.768 3.768 3.768v0c2.080-0.003 3.765-1.688 3.768-3.767v-0zM10.427 23.76l-1.841-0.762c0.524 1.078 1.611 1.808 2.868 1.808 1.317 0 2.448-0.801 2.93-1.943l0.008-0.021c0.155-0.362 0.246-0.784 0.246-1.226 0-1.757-1.424-3.181-3.181-3.181-0.405 0-0.792 0.076-1.148 0.213l0.022-0.007 1.903 0.787c0.852 0.364 1.439 1.196 1.439 2.164 0 1.296-1.051 2.347-2.347 2.347-0.324 0-0.632-0.066-0.913-0.184l0.015 0.006zM15.974 1.004c-7.857 0.001-14.301 6.046-14.938 13.738l-0.004 0.054 8.038 3.322c0.668-0.462 1.495-0.737 2.387-0.737 0.001 0 0.002 0 0.002 0h-0c0.079 0 0.156 0.005 0.235 0.008l3.575-5.176v-0.074c0.003-3.12 2.533-5.648 5.653-5.648 3.122 0 5.653 2.531 5.653 5.653s-2.531 5.653-5.653 5.653h-0.131l-5.094 3.638c0 0.065 0.005 0.131 0.005 0.199 0 0.001 0 0.002 0 0.003 0 2.342-1.899 4.241-4.241 4.241-2.047 0-3.756-1.451-4.153-3.38l-0.005-0.027-5.755-2.383c1.841 6.345 7.601 10.905 14.425 10.905 8.281 0 14.994-6.713 14.994-14.994s-6.713-14.994-14.994-14.994c-0 0-0.001 0-0.001 0h0z');
+      svg.append(path);
+      badge.append(svg);
+    }
+
+    const info = el('div', undefined, 'account-info');
+    info.append(
+      el('strong', title),
+      el('span', linked.name || 'Connected')
+    );
+
+    card.append(badge, info);
+    accounts.append(card);
+  }
+
+  content.className = '';
+  content.replaceChildren(...(accounts.children.length ? [accounts] : []));
+}).catch(fail);
+</script>
+</body>
+</html>

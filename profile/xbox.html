@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+.pf{max-width:1100px;margin:0 auto;padding:48px 24px;text-align:left}
+.pf a{color:#52d35c}
+.pf header{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-bottom:32px}
+.pf h1{margin:0;font-size:48px;overflow-wrap:anywhere}
+.pf h2{margin:32px 0 8px}
+.pf img{width:112px;height:112px;object-fit:cover}
+.pf .muted{color:#aaa}
+.pf .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #333}
+.pf .bar{height:6px;background:#52d35c}
+.pf .big{background:#52d35c;color:#191919;padding:32px;display:flex;flex-wrap:wrap;gap:24px 72px;align-items:flex-end}
+.pf .big b{display:block;font-size:48px;line-height:1.1}
+.pf .cols{display:flex;flex-wrap:wrap;gap:0 40px}
+.pf .cols>div{flex:1 1 300px;min-width:0}
+.pf .cards{display:flex;flex-wrap:wrap;gap:16px}
+.pf .card{flex:1 1 200px;border:2px dashed #555;padding:24px;color:#aaa}
+.pf a.card{border:2px solid #52d35c;text-decoration:none;color:#f2f2f2}
+.pf .card strong{display:block;font-size:24px}
+.pf .scroll{max-height:320px;overflow:auto}
+</style>
+</head>
+<body>
+
+<div class="site-navigation">
+  <a class="site-back" id="site-back" href="/" aria-label="Go back">
+    <svg viewBox="8 8 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M16.76 9.36 15.7 8.3 8 16l7.7 7.7 1.06-1.06-5.89-5.89H24v-1.5H10.87z"/>
+    </svg>
+    <span>Back</span>
+  </a>
+
+  <a class="site-back" id="site-home" href="https://www.herrhebeler.de/" aria-label="Go to homepage" hidden>
+    <svg viewBox="8 8 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M16 8 8 15h2v8h5v-5h2v5h5v-8h2z"/>
+    </svg>
+    <span>Home</span>
+  </a>
+</div>
+
+<script>
+(() => {
+  const back = document.getElementById("site-back");
+  const home = document.getElementById("site-home");
+
+  let previousPage = null;
+
+  try {
+    if (document.referrer) {
+      const referrer = new URL(document.referrer);
+
+      if (referrer.origin === window.location.origin) {
+        previousPage = referrer;
+      }
+    }
+  } catch {}
+
+  const cameFromHome = previousPage &&
+    (previousPage.pathname === "/" ||
+     previousPage.pathname === "/index.html");
+
+  home.hidden = !previousPage || cameFromHome;
+
+  back.addEventListener("click", (event) => {
+    if (window.history.length > 1 && previousPage) {
+      event.preventDefault();
+      window.history.back();
+    }
+  });
+})();
+</script>
+
+<main class="pf">
+<header id="head"></header>
+<div id="content" class="muted">Loading…</div>
+</main>
+<style>
+  #hh-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-content: center;
+    background: var(--bg, #111);
+    transition: opacity .35s, visibility .35s;
+  }
+  #hh-loader.done {
+    opacity: 0;
+    visibility: hidden;
+  }
+  #hh-loader span {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid var(--line, #333);
+    border-top-color: var(--accent, #52d35c);
+    border-radius: 50%;
+    animation: hh-spin .7s linear infinite;
+  }
+  @keyframes hh-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    #hh-loader span { animation-duration: 2s; }
+  }
+</style>
+<noscript><style>#hh-loader { display: none; }</style></noscript>
+
+<div id="hh-loader" aria-hidden="true"><span></span></div>
+
+<script>
+(function () {
+  var loader = document.getElementById("hh-loader");
+  if (!loader) return;
+  try {
+    if (sessionStorage.getItem("hh-loaded")) { loader.remove(); return; }
+    sessionStorage.setItem("hh-loaded", "1");
+  } catch (e) {}
+  function hide() {
+    loader.classList.add("done");
+    setTimeout(function () { loader.remove(); }, 400);
+  }
+  if (document.readyState === "complete") hide();
+  else addEventListener("load", hide);
+  setTimeout(hide, 6000);
+})();
+</script>
+
+<section class="login" aria-label="Account">
+    <a id="login-link" href="/login">Log in</a>
+
+    <div class="account-panel" id="account-panel" hidden>
+      <div class="account-profile">
+        <img id="account-avatar" class="account-avatar" alt="Profile picture">
+        <div class="account-details">
+          <a id="account-display-name" class="account-display-name" href="/account"></a>
+        </div>
+      </div>
+      <div class="account-actions">
+        <button type="button" class="small-logout" id="logout-account">Log out</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const noPanel = ["/login", "/account", "/notice-logout", "/register", "/forgot-password"];
+      const path = location.pathname.replace(/\/+$/, "") || "/";
+      if (noPanel.some(p => path === p || path.startsWith(p + "/"))) {
+        const section = document.querySelector("section.login");
+        if (section) {
+          section.hidden = true;
+          section.style.display = "none";
+        }
+        return;
+      }
+
+      const login = document.getElementById("login-link");
+      const panel = document.getElementById("account-panel");
+      const avatar = document.getElementById("account-avatar");
+
+      const fallback = name => "data:image/svg+xml," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a2a2a"/>' +
+        '<text x="32" y="43" text-anchor="middle" font-family="sans-serif" font-size="32" font-weight="700" fill="#52d35c">' +
+        (String(name || "?").charAt(0).toUpperCase().replace(/[<>&"]/g, "?")) + "</text></svg>");
+
+      function show(user) {
+        document.getElementById("account-display-name").textContent = user.username;
+        avatar.src = user.avatar || fallback(user.username);
+        avatar.onerror = () => {
+          avatar.onerror = null;
+          avatar.src = fallback(user.username);
+        };
+        login.hidden = true;
+        panel.hidden = false;
+      }
+
+      function load() {
+        return fetch("/login/account", {
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "manual"
+        })
+          .then(response => {
+            if (!response.ok) throw new Error("Not logged in");
+            return response.json();
+          })
+          .then(user => {
+            if (!user.id || !user.username) throw new Error("Invalid account data");
+            show(user);
+          })
+          .catch(() => {
+            login.hidden = false;
+            panel.hidden = true;
+          });
+      }
+
+      document.getElementById("logout-account").addEventListener("click", () => {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/login/logout?action=logout";
+        document.body.appendChild(form);
+        form.submit();
+      });
+
+      load();
+      window.addEventListener("pageshow", event => {
+        if (event.persisted) load();
+      });
+    })();
+  </script>
+
+<style>
+  #hh-dev-ack {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    background: none;
+    border: 0;
+    padding: 0.2rem 0.4rem;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: #777;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  #hh-dev-ack:hover {
+    color: #ff3333;
+  }
+</style>
+
+<footer class="site-footer">
+  <nav class="footer-links" aria-label="Legal">
+    <a href="https://www.herrhebeler.de/privacy">Privacy Policy</a>
+    <a href="#" id="hh-cookie-settings">Reset Cookie Consent</a>
+    <a href="https://www.herrhebeler.de/imprint">Imprint</a>
+    <a href="https://www.herrhebeler.de/notice">Notice</a>
+    <a href="https://www.herrhebeler.de/credits">Credits</a>
+    <a href="https://www.herrhebeler.de/download">Download</a>
+    <a href="https://admin.herrhebeler.de/">Admin</a>
+  </nav>
+
+<div id="hh-dev-banner" style="position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:1rem;padding:0.9rem 3rem;min-height:3.5rem;box-sizing:border-box;background:inherit;color:#ff3333;border-bottom:1px solid var(--line);font-size:1.05rem;">
+  <strong id="hh-dev-title" style="font-weight:800;">WARNING</strong>
+  <p id="hh-dev-text" style="margin:0;">This page is still under early development and therefore subject to change at any time.</p>
+  <button type="button" id="hh-dev-ack" aria-label="Dismiss warning">&times;</button>
+</div>
+
+<script>
+  (function () {
+    var key = "hh-dev-warning";
+    var banner = document.getElementById("hh-dev-banner");
+    if (!banner) return;
+
+    var path = location.pathname.replace(/\/+$/, "") || "/";
+    var isHub = path === "/" || path === "/index.html" || document.body.classList.contains("page-hub");
+    if (!isHub) { banner.remove(); return; }
+
+    try {
+      if (localStorage.getItem(key)) { banner.style.display = "none"; return; }
+    } catch (e) {}
+
+    document.body.prepend(banner);
+
+    document.getElementById("hh-dev-ack").addEventListener("click", function () {
+      banner.style.display = "none";
+      try { localStorage.setItem(key, "1"); } catch (e) {}
+    });
+  })();
+</script>
+
+  <p class="footer-wordmark" aria-label="Hebeler"><span>HEBELER</span></p>
+
+  <!-- Visitor statistics consent -->
+  <dialog id="hh-cookie-dialog">
+    <form id="hh-cookie-form">
+      <div class="quote-dialog-header">
+        <h2>want a cookie? :D</h2>
+
+        <button type="button" id="hh-cookie-close" aria-label="Close">&times;</button>
+
+      </div>
+
+        <p>Used for analytics, see more info <a href="/privacy/#cookies">here</a>.<br>
+          Consent can always be reset using the link in the footer :)</p>
+      <div class="quote-admin-actions">
+        <button type="button" data-choice="accepted">hell yeah</button>
+        <button type="button" data-choice="rejected">nope</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Firefox recommendation -->
+  <dialog id="hh-firefox-dialog">
+    <div>
+      <div class="quote-dialog-header">
+        <h2>Why are you not using Firefox?</h2>
+        <button type="button" id="hh-firefox-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="quote-admin-actions">
+        <a href="https://www.firefox.com/en-US/download/"
+           target="_blank" rel="noopener noreferrer">Download Firefox</a>
+      </div>
+    </div>
+  </dialog>
+
+</footer>
+
+<script>
+  // Scale the wordmark so the visible letters (not the font's side padding)
+  // touch both edges of the footer.
+  (function () {
+    var p = document.querySelector(".footer-wordmark");
+    var s = p.firstElementChild;
+    var text = s.textContent.trim();
+    var ctx = document.createElement("canvas").getContext("2d");
+
+    function fit() {
+      var cs = getComputedStyle(s);
+      s.style.fontSize = "100px";
+      s.style.marginLeft = "0";
+
+      ctx.font = cs.fontWeight + " 100px " + cs.fontFamily;
+      var first = ctx.measureText(text.charAt(0));
+      var last = ctx.measureText(text.charAt(text.length - 1));
+
+      var lsb = -first.actualBoundingBoxLeft;                // gap left of the first letter
+      var rsb = last.width - last.actualBoundingBoxRight;    // gap right of the last letter
+      var ls = parseFloat(cs.letterSpacing) || 0;            // trailing letter-spacing (negative)
+
+      var box = s.getBoundingClientRect().width;
+      var ink = box - lsb - rsb - ls;                        // width of the visible letters
+
+      var k = p.clientWidth / ink;
+      s.style.fontSize = 100 * k + "px";
+      s.style.marginLeft = -lsb * k + "px";
+      p.style.height = 100 * k * 0.8 + "px";
+    }
+
+    fit();
+    addEventListener("resize", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
+  })();
+</script>
+
+<script>
+  (function () {
+    var seen = new Set();
+    document.addEventListener("pointerover", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.origin !== location.origin || seen.has(a.href)) return;
+      if (/^\/(login|logout|account|notice-logout|register|forgot-password)(\/|$)/.test(a.pathname)) return;
+      seen.add(a.href);
+      var l = document.createElement("link");
+      l.rel = "prefetch";
+      l.href = a.href;
+      document.head.append(l);
+    }, { passive: true });
+  })();
+</script>
+
+<script src="https://www.herrhebeler.de/assets/js/analytics.js" defer></script>
+<script src="/assets/js/password-toggle.js" defer></script>
+<script>
+const name = location.pathname.split('/')[2];
+const content = document.getElementById('content');
+const head = document.getElementById('head');
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function header(src, title, sub) {
+  if (src) { const i = el('img'); i.src = src; i.alt = ''; head.append(i); }
+  const d = el('div');
+  d.append(el('h1', title));
+  if (sub) d.append(el('div', sub, 'muted'));
+  head.append(d);
+  document.title = title + ' | herrhebeler.de';
+}
+async function load(path) {
+  const r = await fetch('/profile-api/' + name + path);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Could not load this profile (' + r.status + ').');
+  return d;
+}
+function fail(e) { content.textContent = e.message; }
+const ok = s => s && s.status === 'ok';
+const hours = m => (m < 600 ? (m / 60).toFixed(1) : Math.round(m / 60).toLocaleString('en')) + ' h';
+const day = iso => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+function section(parent, title, rows) {
+  parent.append(el('h2', title));
+  const box = el('div', undefined, rows.length > 8 ? 'scroll' : '');
+  if (!rows.length) box.append(el('div', 'Nothing to show', 'muted'));
+  for (const [left, right, bar] of rows) {
+    const row = el('div', undefined, 'row');
+    row.append(el('span', left), el('span', right));
+    box.append(row);
+    if (bar) { const b = el('div', undefined, 'bar'); b.style.width = bar + '%'; box.append(b); }
+  }
+  parent.append(box);
+}
+
+load('/xbox').then(d => {
+  if (!ok(d.profile) || !ok(d.games)) throw new Error('Xbox is not reachable right now.');
+  const p = d.profile.data;
+  const games = d.games.data;
+  const s = ok(d.summary) ? d.summary.data : null;
+
+  header(p.avatar, p.gamertag,
+    ['Gamerscore ' + p.gamerscore.toLocaleString('en'), p.tier].filter(Boolean).join(', '));
+
+  const big = el('div', undefined, 'big');
+  for (const [value, label] of [
+    [s ? hours(s.totalMinutes) : 'n/a', 'on record'],
+    [s ? String(s.gamesWithPlaytime) : 'n/a', 'games with playtime'],
+    [p.gamerscore.toLocaleString('en'), 'gamerscore']
+  ]) {
+    const box = el('div');
+    box.append(el('b', value), el('span', label));
+    big.append(box);
+  }
+
+  const cols = el('div', undefined, 'cols');
+  const left = el('div'), right = el('div');
+  cols.append(left, right);
+
+  const top = games.filter(g => g.minutes).slice(0, 10);
+  section(left, 'Most played', top.map(g =>
+    [g.name, hours(g.minutes), 100 * g.minutes / top[0].minutes]));
+
+  const recent = [...games].filter(g => g.lastPlayed)
+    .sort((a, b) => b.lastPlayed.localeCompare(a.lastPlayed)).slice(0, 10);
+  section(left, 'Recently played', recent.map(g => [g.name, day(g.lastPlayed)]));
+
+  section(right, 'Achievements', s ? [
+    ['Unlocked', s.achievementsUnlocked.toLocaleString('en')],
+    ['Mythic', String(s.mythics)],
+    ['Games played', String(s.gamesPlayed)]
+  ] : []);
+
+  const done = games.filter(g => g.totalGamerscore && g.gamerscore)
+    .sort((a, b) => b.gamerscore - a.gamerscore).slice(0, 10);
+  section(right, 'Top gamerscore', done.map(g =>
+    [g.name, g.gamerscore.toLocaleString('en') + ' / ' + g.totalGamerscore.toLocaleString('en'),
+     100 * g.gamerscore / g.totalGamerscore]));
+
+  const note = d.statsPending
+    ? el('p', 'Playtime is still syncing for ' + d.statsPending + ' games. Totals will grow.', 'muted')
+    : null;
+  content.className = '';
+  content.replaceChildren(...[big, note, cols].filter(Boolean));
+}).catch(fail);
+</script>
+</body>
+</html>
