@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Politische Positionierung – Herr Hebeler</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="/assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>html.gate-pending main{visibility:hidden}</style>
+<script>document.documentElement.classList.add("gate-pending");setTimeout(function(){document.documentElement.classList.remove("gate-pending")},4000);</script>
+</head>
+
+<body class="page-politnavi">
+
+<% include "/partials/back.html" %>
+
+<main>
+  <header>
+    <div>
+      <h1><span class="accent">Politische</span>Positionierung</h1>
+      <p class="sub">Gesellschaft &amp; Wirtschaft</p>
+    </div>
+  </header>
+
+  <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:12px auto 18px;">
+    <label for="nameDisplay">Show names:</label>
+    <select id="nameDisplay" aria-label="Name display" style="padding:9px;">
+      <option value="both" selected>Username (Echtname)</option>
+      <option value="account">Username only</option>
+      <option value="real">Echtname only</option>
+    </select>
+  </div>
+
+  <svg id="c" viewBox="0 0 1200 960" role="img" aria-label="Politische Positionierung"></svg>
+
+
+  <div class="ctl" id="edit" hidden>
+    <select id="accountUser" aria-label="Select account"><option value="">Add without account</option></select>
+    <input type="text" id="name" placeholder="Name without account" maxlength="24" aria-label="Name without account">
+    <input type="color" id="col" value="#ff7a45" aria-label="Color">
+    <button id="add" class="primary">Add person</button>
+    <button id="undo" disabled>Undo</button>
+  </div>
+
+  <p class="hint" id="hint" hidden>
+    New dots start in the middle. Drag them to the right spot.
+  </p>
+
+  <div class="list" id="list" hidden></div>
+
+  <div class="ctl">
+    <button id="png">Save as PNG</button>
+    <button id="lock" hidden>Edit</button>
+  </div>
+</main>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const API = "https://api.herrhebeler.de/politnavi";
+
+const L = 68, T = 90, R = 1182, B = 773;
+const CX = 623, CY = 431, SX = 557, SY = 341.5;
+
+const PARTIES = [
+  ["AfD", 957, 158, 60, "#4fc3f0"],
+  ["CDU/CSU", 809, 340, 80, "#3d5a8f"],
+  ["BSW", 365, 316, 50, "#a77bdc"],
+  ["SPD", 475, 476, 80, "#e8424c"],
+  ["Linke", 216, 590, 60, "#d6359a"],
+  ["Grüne", 439, 590, 60, "#8cc152"],
+  ["VOLT", 624, 590, 40, "#7a5fa8"],
+  ["FDP", 994, 567, 60, "#ffd93d"]
+];
+
+const PAL = [
+  "#ff7a45", "#2ec4b6", "#f4d35e",
+  "#c77dff", "#ff5d8f", "#4cc9f0", "#b5e48c"
+];
+
+const W = "https://de.wikipedia.org/wiki/";
+
+const WIKI = {
+  "AfD": W + "Alternative_f%C3%BCr_Deutschland",
+  "CDU/CSU": W + "CDU/CSU",
+  "SPD": W + "Sozialdemokratische_Partei_Deutschlands",
+  "FDP": W + "Freie_Demokratische_Partei",
+  "Linke": W + "Die_Linke",
+  "Grüne": W + "B%C3%BCndnis_90/Die_Gr%C3%BCnen",
+  "VOLT": W + "Volt_Deutschland",
+  "BSW": W + "B%C3%BCndnis_Sahra_Wagenknecht"
+};
+
+const $ = id => document.getElementById(id);
+const svg = $("c");
+
+let people = [];
+let editing = false;
+let canEdit = false;
+let pinned = null;
+
+let undoStack = [];
+let lastSaved = "[]";
+
+const nodes = [];
+const partyEls = {};
+
+// SVG helpers
+
+function el(tag, attrs, parent = svg) {
+  const node = document.createElementNS(NS, tag);
+
+  for (const key in attrs) {
+    node.setAttribute(key, attrs[key]);
+  }
+
+  parent.appendChild(node);
+  return node;
+}
+
+function toPx(x, y) {
+  return [CX + x * SX, CY - y * SY];
+}
+
+function clamp(value) {
+  return Math.max(-1, Math.min(1, value));
+}
+
+function textElement(text, attrs) {
+  const node = el("text", {
+    fill: "var(--mute)",
+    "font-size": 24,
+    "text-anchor": "middle",
+    ...attrs
+  });
+
+  node.textContent = text;
+  return node;
+}
+
+// Draw chart background
+
+el("rect", {
+  x: L,
+  y: T,
+  width: R - L,
+  height: B - T,
+  fill: "var(--plot)",
+  stroke: "var(--grid)"
+});
+
+for (let i = 1; i < 6; i++) {
+  const x = L + i * (R - L) / 6;
+  const y = T + i * (B - T) / 6;
+  const middle = i === 3;
+
+  const attrs = {
+    stroke: middle ? "var(--line)" : "var(--grid)",
+    "stroke-width": middle ? 2 : 1,
+    "stroke-dasharray": middle ? "2 5" : ""
+  };
+
+  el("line", {
+    x1: x, y1: T,
+    x2: x, y2: B,
+    ...attrs
+  });
+
+  el("line", {
+    x1: L, y1: y,
+    x2: R, y2: y,
+    ...attrs
+  });
+}
+
+textElement("< sozialistisch | kapitalistisch >", {
+  x: (L + R) / 2,
+  y: B + 42
+});
+
+textElement("< liberal | konservativ >", {
+  x: 0,
+  y: 0,
+  transform: `translate(32 ${(T + B) / 2}) rotate(-90)`
+});
+
+// Political parties (fixed positions)
+
+const partyGroup = el("g", {});
+
+PARTIES.forEach(([name, x, y, radius, color]) => {
+  const link = el("a", {
+    href: WIKI[name],
+    target: "_blank",
+    rel: "noopener",
+    class: "pl"
+  }, partyGroup);
+
+  partyEls[name] = link;
+
+  el("title", {}, link).textContent = "Wikipedia: " + name;
+
+  el("circle", {
+    cx: x,
+    cy: y,
+    r: radius,
+    fill: color,
+    opacity: .8
+  }, link);
+
+  const label = el("text", {
+    x,
+    y: y + 8,
+    "text-anchor": "middle",
+    "font-size": 24,
+    "font-weight": 700,
+    fill: "#fff",
+    stroke: "#000",
+    "stroke-width": 4,
+    "paint-order": "stroke"
+  }, link);
+
+  label.textContent = name;
+});
+
+// People and chart layers
+
+const layer = el("g", {});
+const fx = el("g", { "pointer-events": "none" });
+
+const source = el("text", {
+  x: R,
+  y: B + 88,
+  "text-anchor": "end",
+  "font-size": 18,
+  fill: "var(--mute)"
+});
+
+source.textContent = "Parteipositionen nach politnavi.de";
+
+// Find nearest party
+
+function nearest(px, py) {
+  let best = null;
+  let bestDistance = Infinity;
+
+  PARTIES.forEach(party => {
+    const distance =
+      Math.hypot(px - party[1], py - party[2]) - party[3];
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = party;
+    }
+  });
+
+  return best;
+}
+
+// Highlight selected person
+
+$("nameDisplay").addEventListener("change", () => draw());
+
+function displayPersonName(person) {
+  if (!person.userId) return person.name;
+
+  const accountName = person.name || "";
+  const realName = person.realName || accountName;
+  const mode = $("nameDisplay")?.value || "both";
+
+  if (mode === "account") return accountName;
+  if (mode === "real") return realName;
+  return realName && realName !== accountName
+    ? `${accountName} (${realName})`
+    : accountName;
+}
+
+function focusPerson(person) {
+  const [px, py] = toPx(person.x, person.y);
+  const [name, x, y, radius] = nearest(px, py);
+
+  nodes.forEach(node => {
+    const selected = node.p === person;
+    node.el.style.opacity = selected ? 1 : .22;
+    node.el.classList.toggle("on", selected);
+  });
+
+  PARTIES.forEach(party => {
+    partyEls[party[0]].style.opacity =
+      party[0] === name ? 1 : .35;
+  });
+
+  fx.innerHTML = "";
+
+  const dx = x - px;
+  const dy = y - py;
+  const distance = Math.hypot(dx, dy) || 1;
+
+  if (distance >= radius) {
+    el("line", {
+      x1: px,
+      y1: py,
+      x2: x - dx / distance * radius,
+      y2: y - dy / distance * radius,
+      stroke: "#CFFF04",
+      "stroke-width": 2.5,
+      "stroke-dasharray": "8 4"
+    }, fx);
+  }
+
+  const label = el("text", {
+    x: px,
+    y: py - 36,
+    "text-anchor": "middle",
+    "font-size": 22,
+    fill: "#fff"
+  }, fx);
+
+  label.textContent = displayPersonName(person) + " – closest party: " + name;
+
+  const padding = 12;
+  const width = label.getBBox().width;
+
+  const labelX = Math.max(
+    width / 2 + padding + 4,
+    Math.min(1200 - width / 2 - padding - 4, px)
+  );
+
+  const labelY = py - 36 < 30 ? py + 58 : py - 36;
+
+  label.setAttribute("x", labelX);
+  label.setAttribute("y", labelY);
+
+  const bounds = label.getBBox();
+
+  const background = el("rect", {
+    x: bounds.x - padding,
+    y: bounds.y - 6,
+    width: bounds.width + padding * 2,
+    height: bounds.height + 12,
+    rx: 2,
+    fill: "#111",
+    stroke: "#CFFF04"
+  }, fx);
+
+  fx.insertBefore(background, label);
+}
+
+function clearFocus() {
+  nodes.forEach(node => {
+    node.el.style.opacity = "";
+    node.el.classList.remove("on");
+  });
+
+  PARTIES.forEach(party => {
+    partyEls[party[0]].style.opacity = "";
+  });
+
+  fx.innerHTML = "";
+}
+
+function pointerOut() {
+  if (pinned && people.includes(pinned)) {
+    focusPerson(pinned);
+  } else {
+    clearFocus();
+  }
+}
+
+function pinPerson(person) {
+  pinned = pinned === person ? null : person;
+  pointerOut();
+
+  if (pinned) {
+    focusPerson(pinned);
+  }
+}
+
+svg.addEventListener("click", event => {
+  if (!event.target.closest(".p, .lg")) {
+    pinned = null;
+    clearFocus();
+  }
+});
+
+// Draw people and their names
+
+function draw() {
+  layer.innerHTML = "";
+  fx.innerHTML = "";
+  nodes.length = 0;
+
+  people.forEach(person => {
+    const [x, y] = toPx(person.x, person.y);
+
+    const group = el("g", {
+      class: editing ? "p edit" : "p",
+      transform: `translate(${x} ${y})`,
+      tabindex: 0
+    }, layer);
+
+    group.setAttribute("aria-label", displayPersonName(person));
+    nodes.push({ p: person, el: group });
+
+    const dotGroup = el("g", { class: "dot" }, group);
+
+    el("circle", {
+      r: 26,
+      fill: "transparent"
+    }, group);
+
+    el("circle", {
+      r: 14,
+      fill: person.color,
+      stroke: "#000",
+      "stroke-width": 3
+    }, dotGroup);
+
+    group.addEventListener("pointerenter", () => focusPerson(person));
+    group.addEventListener("pointerleave", pointerOut);
+    group.addEventListener("focus", () => focusPerson(person));
+    group.addEventListener("blur", pointerOut);
+    group.addEventListener("click", () => pinPerson(person));
+
+    // Dragging
+
+    if (!editing) return;
+
+    group.addEventListener("pointerdown", event => {
+      group.setPointerCapture(event.pointerId);
+
+      const move = ev => {
+        const point = svg.createSVGPoint();
+        point.x = ev.clientX;
+        point.y = ev.clientY;
+
+        const position = point.matrixTransform(
+          svg.getScreenCTM().inverse()
+        );
+
+        person.x = clamp((position.x - CX) / SX);
+        person.y = clamp((CY - position.y) / SY);
+
+        group.setAttribute(
+          "transform",
+          `translate(${CX + person.x * SX} ${CY - person.y * SY})`
+        );
+
+        focusPerson(person);
+      };
+
+      const up = () => {
+        group.removeEventListener("pointermove", move);
+        group.removeEventListener("pointerup", up);
+        group.removeEventListener("pointercancel", up);
+        save();
+      };
+
+      group.addEventListener("pointermove", move);
+      group.addEventListener("pointerup", up);
+      group.addEventListener("pointercancel", up);
+    });
+  });
+
+  // Adjust chart height
+
+  const columns = 3;
+  const rows = Math.ceil(people.length / columns);
+  const height = rows ? B + 100 + rows * 40 + 30 : B + 120;
+
+  svg.setAttribute("viewBox", `0 0 1200 ${height}`);
+  source.setAttribute("y", height - 14);
+
+  // Draw sorted name list
+
+  [...people]
+    .sort((a, b) => displayPersonName(a).localeCompare(displayPersonName(b), "de"))
+    .forEach((person, i) => {
+      const x = L + (i % columns) * 400;
+      const y = B + 100 + Math.floor(i / columns) * 40;
+
+      const group = el("g", { class: "lg" }, layer);
+
+      el("rect", {
+        x: x - 6,
+        y: y - 30,
+        width: 380,
+        height: 38,
+        fill: "transparent"
+      }, group);
+
+      el("circle", {
+        cx: x + 10,
+        cy: y - 8,
+        r: 10,
+        fill: person.color,
+        stroke: "#000",
+        "stroke-width": 2
+      }, group);
+
+      const label = el("text", {
+        x: x + 32,
+        y,
+        "font-size": 22,
+        fill: "var(--fg)"
+      }, group);
+
+      label.textContent = displayPersonName(person);
+
+    });
+
+  // Restore pinned selection
+
+  if (pinned && people.includes(pinned)) {
+    focusPerson(pinned);
+  } else {
+    pinned = null;
+  }
+
+  // Update editing list
+
+  const list = $("list");
+  list.innerHTML = "";
+
+  people.forEach((person, index) => {
+    const item = document.createElement("div");
+    item.className = "chip";
+
+    const dot = document.createElement("i");
+    dot.style.background = person.color;
+
+    const label = document.createElement("span");
+    label.textContent = displayPersonName(person);
+
+    if (person.userId) {
+      const realNameInput = document.createElement("input");
+      realNameInput.type = "text";
+      realNameInput.maxLength = 40;
+      realNameInput.placeholder = "Echtname";
+      realNameInput.value = person.realName || "";
+      realNameInput.setAttribute("aria-label", "Echtname for " + person.name);
+      realNameInput.style.cssText = "width:150px;min-width:0;padding:6px;";
+      realNameInput.addEventListener("change", async () => {
+        const oldValue = person.realName;
+        const value = realNameInput.value.trim();
+
+        if (value) person.realName = value;
+        else delete person.realName;
+
+        if (!await persist()) {
+          if (oldValue === undefined) delete person.realName;
+          else person.realName = oldValue;
+          realNameInput.value = person.realName || "";
+          alert("Couldn't save echtname.");
+          return;
+        }
+
+        lastSaved = JSON.stringify(people);
+        undoStack = [];
+        $("undo").disabled = true;
+        draw();
+      });
+      item.appendChild(realNameInput);
+    }
+
+    const remove = document.createElement("button");
+    remove.className = "x";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remove " + displayPersonName(person));
+
+    remove.onclick = () => {
+      people.splice(index, 1);
+      save();
+      draw();
+    };
+
+    item.append(dot, label, remove);
+    list.appendChild(item);
+  });
+}
+
+// Editing mode
+
+$("lock").addEventListener("click", () => {
+  if (!canEdit) return;
+  setEditing(!editing);
+});
+
+function setEditing(on) {
+  editing = Boolean(on && canEdit);
+
+  ["edit", "hint", "list"].forEach(id => {
+    $(id).hidden = !editing;
+  });
+
+  $("lock").textContent = editing
+    ? "Stop editing"
+    : "Edit";
+
+  draw();
+}
+
+// Saving and undo
+
+async function persist() {
+  try {
+    const response = await fetch(API + "/people", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(people),
+      credentials: "include",
+      redirect: "manual"
+    });
+
+    if (!response.ok) {
+      canEdit = false;
+      setEditing(false);
+      $("lock").hidden = true;
+      return false;
+    }
+    return true;
+  } catch (error) {
+    canEdit = false;
+    setEditing(false);
+    $("lock").hidden = true;
+    return false;
+  }
+}
+
+async function save() {
+  if (!editing || !canEdit) return;
+
+  const current = JSON.stringify(people);
+
+  if (current !== lastSaved) {
+    undoStack.push(lastSaved);
+
+    if (undoStack.length > 50) {
+      undoStack.shift();
+    }
+
+    lastSaved = current;
+  }
+
+  $("undo").disabled = !undoStack.length;
+
+  await persist();
+}
+
+function undo() {
+  if (!editing || !canEdit || !undoStack.length) return;
+
+  lastSaved = undoStack.pop();
+  people = JSON.parse(lastSaved);
+
+  $("undo").disabled = !undoStack.length;
+
+  draw();
+  persist();
+}
+
+// Add registered accounts individually
+
+const accountInput = $("accountUser");
+const colorInput = $("col");
+
+async function loadAccounts() {
+  try {
+    const response = await fetch(API + "/accounts", {
+      credentials: "include",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Couldn't load accounts");
+
+    const accounts = await response.json();
+    accountInput.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = accounts.length
+      ? "Select account..."
+      : "No new accounts available";
+    accountInput.appendChild(placeholder);
+
+    accounts.forEach(user => {
+      const option = document.createElement("option");
+      option.value = user.id;
+      option.textContent = user.username;
+      accountInput.appendChild(option);
+    });
+
+    $("add").disabled = accounts.length === 0;
+  } catch (error) {
+    console.error(error);
+    accountInput.replaceChildren();
+    const option = document.createElement("option");
+    option.textContent = "Couldn't load accounts";
+    accountInput.appendChild(option);
+    $("add").disabled = true;
+  }
+}
+
+async function add() {
+  const id = accountInput.value;
+  const username = accountInput.selectedOptions[0]?.textContent;
+  const manualName = $("name").value.trim();
+
+  if (id && username) {
+    people.push({
+      userId: id,
+      name: username,
+      color: colorInput.value,
+      x: 0,
+      y: 0
+    });
+  } else if (manualName) {
+    people.push({
+      name: manualName,
+      color: colorInput.value,
+      x: 0,
+      y: 0
+    });
+  } else {
+    alert("Select an account or enter a name.");
+    return;
+  }
+
+  $("name").value = "";
+  accountInput.value = "";
+  await save();
+  draw();
+  await loadAccounts();
+
+  colorInput.value = PAL[people.length % PAL.length];
+}
+
+$("add").onclick = add;
+
+// PNG export
+
+$("png").onclick = async () => {
+  try {
+    clearFocus();
+
+    const colors = {
+      bg: "#000",
+      fg: "#e8e8e8",
+      mute: "#8a8a8a",
+      grid: "#3a3a3a",
+      plot: "#000",
+      line: "#ddd",
+      card: "#161616"
+    };
+
+    const height = svg.viewBox.baseVal.height;
+    const clone = svg.cloneNode(true);
+
+    clone.setAttribute("xmlns", NS);
+    clone.setAttribute("width", 1200);
+    clone.setAttribute("height", height);
+    clone.setAttribute(
+      "font-family",
+      "system-ui,'Segoe UI',Roboto,sans-serif"
+    );
+
+    const background = document.createElementNS(NS, "rect");
+    background.setAttribute("width", 1200);
+    background.setAttribute("height", height);
+    background.setAttribute("fill", colors.bg);
+
+    clone.insertBefore(background, clone.firstChild);
+
+    const xml = new XMLSerializer()
+      .serializeToString(clone)
+      .replace(/var\(--([a-z]+)\)/g, (match, name) => colors[name]);
+
+    const image = new Image();
+
+    image.src =
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(xml);
+
+    await image.decode();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 2400;
+    canvas.height = height * 2;
+
+    canvas.getContext("2d").drawImage(
+      image,
+      0, 0,
+      2400, height * 2
+    );
+
+    const blob = await new Promise(resolve => {
+      canvas.toBlob(resolve, "image/png");
+    });
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "politische-positionierung.png";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+// Initial loading and edit permissions
+
+(async () => {
+  try {
+    const response = await fetch(API + "/people", {
+      credentials: "include"
+    });
+
+    if (response.ok) {
+      people = await response.json();
+      lastSaved = JSON.stringify(people);
+    }
+  } catch (error) {}
+
+  draw();
+
+  try {
+    const response = await fetch(API + "/edit-access", {
+      method: "GET",
+      credentials: "include",
+      redirect: "manual",
+      cache: "no-store"
+    });
+
+    if (
+      response.ok &&
+      response.headers.get("content-type")?.includes("application/json")
+    ) {
+      const access = await response.json();
+      canEdit = access.ok === true;
+    }
+  } catch (error) {
+    canEdit = false;
+  }
+
+  // Gate: account without an entry -> test page
+  if (!canEdit) {
+    try {
+      const r = await fetch(API + "/me", { credentials: "include", cache: "no-store" });
+      if (r.ok) {
+        const me = await r.json();
+        if (me.id && !people.some(p => String(p.userId) === String(me.id))) {
+          location.replace("/politnavi/test/");
+          return;
+        }
+      }
+    } catch (error) {}
+  }
+
+  document.documentElement.classList.remove("gate-pending");
+  $("lock").hidden = !canEdit;
+  if (canEdit) await loadAccounts();
+})();
+</script>
+
+  <% include "/partials/footer.html" %>
+</body>
+</html>

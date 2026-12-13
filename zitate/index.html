@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A searchable archive of quotes from friends of Herr Hebeler.">
+
+  <title>Out-of-Context Zitate – Herr Hebeler</title>
+  <link rel="preload" href="../assets/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="zitate.js" defer></script>
+</head>
+
+<body class="page-zitate">
+  <header class="topbar">
+    <% include "/partials/back.html" %>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <h1>
+        <span>Out-of-Context</span><br>
+        Zitate
+      </h1>
+    </section>
+
+    <section class="random-panel" aria-label="Random quote">
+      <button class="random-button" id="random-button" type="button">Surprise me</button>
+      <blockquote id="random-quote">Loading…</blockquote>
+      <p class="random-author" id="random-author"></p>
+    </section>
+
+    <section class="archive" aria-label="Quote archive">
+      <div class="controls">
+        <label class="search-wrap">
+          <span class="sr-only">Search quotes</span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search quotes or people"
+            autocomplete="off"
+            enterkeyhint="search"
+          >
+        </label>
+
+        <label>
+          <span class="sr-only">Filter</span>
+  <select id="person-filter">
+    <option value="">Everyone</option>
+  </select>
+</label>
+
+        <label>
+          <span class="sr-only">Sort quotes</span>
+          <select id="sort-select">
+            <option value="random" selected>Random order</option>
+            <option value="group">Group by person</option>
+          </select>
+        </label>
+      </div>
+
+<div class="quote-admin" style="position:fixed;top:1rem;right:1.5rem;z-index:1000;margin:0">
+  <button id="add-quote-button" class="site-back" type="button" hidden>+ Add quotes</button>
+</div>
+
+<dialog id="add-quote-dialog">
+  <form id="add-quote-form">
+    <div class="quote-dialog-header">
+      <h2>Add quotes</h2>
+      <button type="button" id="cancel-quote-button" aria-label="Cancel and close">&times;</button>
+    </div>
+    <textarea id="quote-lines" name="lines" required rows="12"></textarea>
+    <div class="quote-admin-actions">
+      <button type="submit" id="submit-quote-button">Save quotes</button>
+    </div>
+    <p id="quote-form-status" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<dialog id="edit-quote-dialog">
+  <form id="edit-quote-form">
+    <div class="quote-dialog-header">
+      <h2>Edit quote</h2>
+      <button type="button" id="edit-cancel-button" aria-label="Cancel and close">&times;</button>
+    </div>
+    <label>
+      <span>Quote</span>
+      <textarea id="edit-quote-text" required rows="5" maxlength="5000"></textarea>
+    </label>
+    <label>
+      <span>Person</span>
+      <input id="edit-quote-person" type="text" required maxlength="200" autocomplete="off">
+    </label>
+    <label>
+      <span>Note (optional)</span>
+      <input id="edit-quote-note" type="text" maxlength="1000" autocomplete="off">
+    </label>
+    <div class="quote-admin-actions">
+      <button type="submit" id="edit-submit-button">Save changes</button>
+    </div>
+    <p id="edit-quote-status" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
+      <div class="results-info">
+        <span id="results-label" role="status" aria-live="polite">Loading…</span>
+
+        <div class="results-options">
+          <button id="shuffle-button" class="link-button" type="button">Reshuffle</button>
+          <button id="clear-filters" class="link-button" type="button" hidden>Clear filters</button>
+        </div>
+      </div>
+
+      <div id="quote-list" class="quote-list">
+        <p class="status">Loading the archive…</p>
+      </div>
+
+      <button id="load-more" class="load-more" type="button" hidden>Load more</button>
+
+      <noscript>
+        <p class="status">The archive needs JavaScript to load.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <% include "/partials/footer.html" %>
+</body>
+</html>

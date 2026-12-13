@@ -1,0 +1,474 @@
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../assets/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #202020;
+  --fg: #f0f0f0;
+  --accent: #cfff04;
+  --line: #333;
+  --muted: #8a8a8a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Author display rules would otherwise override the hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+mark {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ---------- Layout ---------- */
+
+.page {
+  width: min(860px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.back {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .75rem 1.2rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .95rem;
+  font-weight: 600;
+  transition: color .2s, border-color .2s;
+}
+
+.back:hover,
+.back:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+
+.intro {
+  padding: 8rem 0 3rem;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.8rem, 10vw, 6.5rem);
+  font-weight: 600;
+  line-height: .95;
+  letter-spacing: -.06em;
+}
+
+.intro h1 span {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 300;
+}
+
+/* ---------- Random panel ---------- */
+
+.random-panel {
+  margin-bottom: 2.5rem;
+  padding: .25rem 0 .25rem 1.25rem;
+  border-left: 2px solid var(--accent);
+}
+
+.random-panel blockquote {
+  margin: 1.25rem 0 .75rem;
+  font-size: clamp(1.3rem, 3.5vw, 2rem);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.random-author {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.random-button {
+  padding: .5rem 1rem;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  font-size: .9rem;
+  transition: color .2s, border-color .2s;
+}
+
+.random-button:hover,
+.random-button:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: .5rem;
+}
+
+.controls input,
+.controls select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.controls input,
+.controls select {
+  padding: .8rem 1rem;
+}
+
+.controls select {
+  max-width: 190px;
+  cursor: pointer;
+}
+
+.controls input::placeholder {
+  color: #777;
+}
+
+.controls input:focus,
+.controls select:focus {
+  border-color: var(--accent);
+  outline: 0;
+}
+
+/* ---------- Results info ---------- */
+
+.results-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin: 1.25rem 0 .75rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.results-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.25rem;
+}
+
+.link-button {
+  padding: .3rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link-button:hover,
+.link-button:focus-visible {
+  color: var(--accent);
+}
+
+/* ---------- Quote list ---------- */
+
+.quote-list {
+  border-top: 1px solid var(--line);
+}
+
+.quote-card {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+  /* Skip layout and paint for off-screen cards, which matters with 500+ quotes */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 5.5rem;
+}
+
+.quote-number {
+  padding-top: .3rem;
+  color: #666;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-text {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.quote-person {
+  margin: .5rem 0 0;
+  color: var(--accent);
+  font-size: .85rem;
+}
+
+.quote-note {
+  margin: .5rem 0 0;
+  color: var(--muted);
+  font-size: .85rem;
+  font-style: italic;
+}
+
+.group-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding-bottom: .6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.group-heading:first-child {
+  margin-top: 0;
+}
+
+.group-count {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  padding: 2rem 0;
+  color: var(--muted);
+}
+
+.status button {
+  display: block;
+  margin-top: 1rem;
+  padding: .6rem 1rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.status button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Load more ---------- */
+
+.load-more {
+  display: block;
+  margin: 2rem auto 0;
+  padding: .8rem 1.5rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.load-more:hover,
+.load-more:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+footer {
+  padding: 3rem 1.25rem 2rem;
+  color: #555;
+  font-size: .8rem;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 640px) {
+  .back {
+    top: 1rem;
+    left: 1rem;
+  }
+
+  .intro {
+    padding: 6rem 0 2rem;
+  }
+
+  .controls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .controls select {
+    max-width: none;
+  }
+
+  .quote-card {
+    grid-template-columns: 2rem 1fr;
+    gap: .5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}
+
+
+/* Quote archive delete button */
+.quote-card-with-delete {
+    position: relative;
+    padding-right: 3.2rem;
+}
+.quote-delete-button {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--border-color, currentColor);
+    border-radius: 0.6rem;
+    background: var(--surface-color, transparent);
+    color: var(--text-muted, currentColor);
+    cursor: pointer;
+    opacity: 0.7;
+    transition: color .18s ease, background .18s ease, opacity .18s ease, border-color .18s ease;
+}
+.quote-delete-button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.quote-delete-button:hover {
+    color: var(--danger-color, #d9534f);
+    border-color: currentColor;
+    background: var(--surface-hover, rgba(128,128,128,.1));
+    opacity: 1;
+}
+
+
+
+/* Minimal quote delete icon */
+.quote-card-with-delete {
+    padding-right: 0 !important;
+}
+
+.quote-delete-button {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: inherit;
+    opacity: 0.45;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: color .15s ease, opacity .15s ease;
+}
+
+.quote-delete-button:hover {
+    color: #e05252;
+    opacity: 1;
+    background: transparent !important;
+}
+
+.quote-delete-button svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
