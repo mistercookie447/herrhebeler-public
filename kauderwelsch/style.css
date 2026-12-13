@@ -1,0 +1,76 @@
+@font-face { font-family: Balhattan; src: url(assets/fonts/Balhattan-Regular.ttf); font-display: swap; }
+@font-face { font-family: Cierna; src: url(assets/fonts/Cierna.otf); font-display: swap; }
+@font-face { font-family: Kingthings; src: url('assets/fonts/Kingthings%20Christmas%202.2.ttf'); font-display: swap; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: max(100vh, 168.75vw); display: flex; flex-direction: column; color: #fff; font-family: 'IM Fell English', Georgia, serif; background: #0d0d14 url('assets/backgrounds/background%20dark.webp') top center / cover no-repeat; }
+.light body { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.65); background-color: #efe8dc; background-image: url('assets/backgrounds/background%20light.webp'); }
+.story body { min-height: 100vh; background-image: url('assets/backgrounds/art%20background.webp'); }
+.jolly body { background-color: #14281d; background-image: url('assets/backgrounds/festive%20background.webp'); font-family: Kingthings, Georgia, serif; }
+.jolly.story body { background-image: url('assets/backgrounds/story%20background%20festive.webp'); }
+
+#switch { position: absolute; top: 1rem; right: 1rem; display: flex; padding: .25rem; border-radius: 99px; background: rgba(12,12,20,.7); backdrop-filter: blur(8px); }
+button { font: 1rem 'IM Fell English', Georgia, serif; cursor: pointer; border: 0; border-radius: 99px; padding: .4rem .9rem; background: none; color: #fff; }
+#switch .on { background: #e8e1d4; color: #14141c; text-shadow: none; }
+
+header { text-align: center; padding: 5rem 1rem 2.5rem; }
+a { color: inherit; }
+header a { text-decoration: none; }
+header img { height: 4rem; }
+h1 { font: normal clamp(3.4rem, 13vw, 9rem)/1.1 Balhattan, serif; margin: 0; }
+main { flex: 1; width: 100%; }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 2.5rem 1.5rem; max-width: 76rem; margin: auto; padding: 0 1.25rem 5rem; align-content: start; }
+.card { text-decoration: none; text-align: center; font: 1.7rem Cierna, serif; }
+.card div { aspect-ratio: 1; overflow: hidden; border-radius: 6px; margin-bottom: .7rem; background: rgba(12,12,20,.55); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.card:hover img { transform: scale(1.04); }
+.card small { display: block; font: italic 1rem 'IM Fell English', serif; opacity: .7; }
+
+.art { display: block; width: 100%; }
+article { padding: 2.5rem clamp(1rem, 3vw, 3rem) 3rem; background: rgba(8,8,14,.4); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); font: clamp(1.6rem, 3.4vw, 2rem)/1.8 'IM Fell English', Georgia, serif; }
+h2 { font: normal clamp(2.8rem, 7vw, 4rem) Cierna, serif; text-align: center; margin: 0 0 1.2rem; }
+article p { margin: 0 0 1.8rem; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.poem p { white-space: pre-line; text-align: center; }
+article nav { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #cdc6b955; padding-top: 1.25rem; font-size: 1.3rem; }
+
+footer { text-align: center; padding: 2.5rem 1rem 5rem; background: rgba(10,10,16,.85); color: #fff; font-size: 1.05rem; }
+footer p { margin: .4rem; }
+footer a { margin: 0 .8rem; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; display: none; }
+.jolly #snow { display: block; }
+#player { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); right: 1rem; z-index: 6; display: flex; align-items: center; gap: .5rem; padding: .35rem 1rem .35rem .4rem; border-radius: 99px; background: rgba(12,12,20,.75); backdrop-filter: blur(8px); }
+#player[hidden] { display: none; }
+#play { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; }
+#play svg { width: 1.3rem; height: 1.3rem; fill: #fff; }
+#volume { width: 7rem; accent-color: #fff; cursor: pointer; }
+
+body { transition: background-color .5s; }
+header, main, footer { transition: opacity .4s, transform .4s; }
+#loader:not(.done) ~ header, #loader:not(.done) ~ main, #loader:not(.done) ~ footer { opacity: 0; transform: translateY(12px); }
+#loader { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; padding: 1rem; transition: opacity .4s, visibility .4s;
+  background: #0d0d14 url('assets/backgrounds/background%20loading.png') center / cover no-repeat;
+  background-image: image-set(url('assets/backgrounds/background%20loading.webp') type('image/webp'), url('assets/backgrounds/background%20loading.png') type('image/png')); }
+#loader.done { opacity: 0; visibility: hidden; }
+#loader p { margin: 0; font: normal clamp(2.8rem, 10vw, 8rem)/1.05 Balhattan, Georgia, serif; color: #fff; letter-spacing: .03em; text-align: center; animation: text-in 1.2s ease both; }
+#switch { z-index: 6; }
+@keyframes text-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+body { position: relative; }
+.ghost { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: top center / cover no-repeat; }
+#buttons { position: absolute; top: 1rem; left: 1rem; display: flex; gap: .5rem; }
+#buttons a { padding: .4rem .9rem; border-radius: 99px; background: rgba(12,12,20,.7); color: #fff; text-decoration: none; font: 1.05rem 'IM Fell English', Georgia, serif; }
+.card { animation: text-in .8s ease both; animation-delay: calc(.3s + var(--i) * .2s); }
+#loader:not(.done) ~ main .card { animation-play-state: paused; }
+.still .card { animation: none; }
+@media (max-width: 480px) { #switch { top: 3.8rem; } header { padding-top: 7rem; } }
+
+#hh-cookie-settings { cursor: pointer; text-decoration: underline; }
+#hh-cookie-dialog { max-width: min(420px, 90vw); padding: 1.5rem; text-align: center; background: #191919; color: #fff; border: 1px solid #555; }
+#hh-cookie-dialog::backdrop { background: rgba(0,0,0,.6); }
+#hh-cookie-dialog a { color: #cfff04; }
+#hh-cookie-dialog button { font: inherit; margin: .3rem; padding: .4rem 1rem; cursor: pointer; }
+@supports (-moz-appearance: none) or (font: -apple-system-body) { .get-firefox { display: none; } }
+
+button#hh-cookie-settings { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0 .8rem; cursor: pointer; text-decoration: underline; }

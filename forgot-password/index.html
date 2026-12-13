@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <meta name="robots" content="noindex">
+  <title>Forgot password – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-login">
+
+  <% include "/partials/back.html" %>
+
+  <main class="page">
+    <div class="content">
+
+      <h1>Forgot <span>password</span></h1>
+
+      <p class="account-note">Passwords can't be looked up. Ask me for a reset code and enter it below.</p>
+
+      <form id="reset-form" class="form">
+        <input name="token" type="text" placeholder="Reset code" aria-label="Reset code" autocomplete="off" required>
+        <input name="password" type="password" placeholder="New password (10+ characters)" aria-label="New password" autocomplete="new-password" minlength="10" required>
+        <input name="confirm" type="password" placeholder="Repeat new password" aria-label="Repeat new password" autocomplete="new-password" minlength="10" required>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Set new password</button>
+      </form>
+
+      <p class="account-note">
+        <a class="link-btn" id="login-link" href="/login">Back to log in</a>
+      </p>
+
+    </div>
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+  <script>
+    const to = new URLSearchParams(location.search).get("to");
+
+    function target() {
+      const legacy = { politnavi: "/politnavi", zitate: "/zitate" };
+      if (legacy[to]) return legacy[to];
+      if (to && /^\/(?![\/\\])/.test(to)) return to;
+      try {
+        const u = new URL(to);
+        if (u.protocol === "https:" && u.hostname === "admin.herrhebeler.de") return u.href;
+      } catch {}
+      return "/";
+    }
+
+    if (to) document.getElementById("login-link").href += "?to=" + encodeURIComponent(to);
+
+    const form = document.getElementById("reset-form");
+    const error = form.querySelector(".form-error");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      error.hidden = true;
+
+      const data = Object.fromEntries(new FormData(form));
+      if (data.confirm !== data.password) {
+        error.textContent = "The passwords do not match.";
+        error.hidden = false;
+        return;
+      }
+      delete data.confirm;
+
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch("/login/reset-password", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (response.ok) { location.replace(target()); return; }
+        const result = await response.json().catch(() => ({}));
+        error.textContent = result.error || "Something went wrong.";
+      } catch {
+        error.textContent = "Could not reach the server.";
+      }
+      error.hidden = false;
+      button.disabled = false;
+    });
+  </script>
+
+</body>
+</html>

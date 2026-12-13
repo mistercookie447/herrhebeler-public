@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Christmas Countdown</title>
+    <style>
+        @font-face {
+            font-family: 'Minecraft';
+            src: url('/countdown/smp/Minecraft-Seven_v2.woff2') format('woff2');
+        }
+
+        :root {
+            --bg-brightness: 1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Minecraft', monospace;
+            color: white;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: url("/assets/images/countdown/bg_xmas.png");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            filter: brightness(var(--bg-brightness));
+        }
+
+        .back {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            color: white;
+            text-decoration: none;
+            line-height: 0;
+        }
+
+        .back svg {
+            display: block;
+            width: 27px;
+            height: auto;
+        }
+
+        .stack {
+            position: absolute;
+            bottom: 10vh;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(12px, 3vh, 32px);
+            width: 100%;
+        }
+
+        #logo {
+            width: clamp(260px, 50vw, 800px);
+            max-height: 55vh;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #countdown {
+            display: flex;
+            gap: clamp(4px, 1.5vw, 18px);
+            white-space: nowrap;
+            font-size: clamp(2rem, 7vw, 5.5rem);
+            font-weight: normal;
+            text-shadow: none;
+            line-height: 1;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        [data-countdown-message] {
+            display: none !important;
+        }
+
+        ::selection {
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+    <a class="back" href="/countdown" aria-label="Back">
+        <svg viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="currentColor" d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h9v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 6h1v1H3z"/>
+        </svg>
+    </a>
+
+    <div class="stack">
+        <main id="countdown" data-countdown="christmas" data-countdown-timer>
+            <span id="days" data-days>00</span>:<span id="hours" data-hours>00</span>:<span id="minutes" data-minutes>00</span>:<span id="seconds" data-seconds>00</span>
+        </main>
+
+        <span data-countdown-message hidden></span>
+    </div>
+
+    <script src="/countdown/shared.js" defer></script>
+</body>
+</html>

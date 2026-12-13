@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Time elapsed since the release of Grand Theft Auto VI.">
+  <title>GTA VI – Since Release</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-gta">
+  <main class="countdown">
+    <img
+      class="vi-logo"
+      src="/assets/images/countdown/vi.png"
+      alt="Grand Theft Auto VI"
+    >
+
+    <div class="timer" role="timer" aria-label="Time since GTA VI released">
+      <span class="unit visible">
+        <span class="number" id="days">10</span>
+      </span>
+      <span class="separator">:</span>
+
+      <span class="unit visible">
+        <span class="number" id="hours">00</span>
+      </span>
+      <span class="separator">:</span>
+
+      <span class="unit visible">
+        <span class="number" id="minutes">00</span>
+      </span>
+      <span class="separator">:</span>
+
+      <span class="unit visible">
+        <span class="number" id="seconds">00</span>
+      </span>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      // November 19, 2026, at midnight in the visitor's local timezone.
+      const releaseDate = new Date(2026, 10, 19, 0, 0, 0);
+
+      const elements = {
+        days: document.getElementById("days"),
+        hours: document.getElementById("hours"),
+        minutes: document.getElementById("minutes"),
+        seconds: document.getElementById("seconds")
+      };
+
+      const pad = value => String(value).padStart(2, "0");
+
+      function updateTimer() {
+        let elapsed = Math.max(0, Math.floor((Date.now() - releaseDate.getTime()) / 1000));
+
+        const days = Math.floor(elapsed / 86400);
+        elapsed %= 86400;
+
+        const hours = Math.floor(elapsed / 3600);
+        elapsed %= 3600;
+
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+
+        elements.days.textContent = String(days).padStart(2, "0");
+        elements.hours.textContent = pad(hours);
+        elements.minutes.textContent = pad(minutes);
+        elements.seconds.textContent = pad(seconds);
+      }
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    })();
+  </script>
+</body>
+</html>

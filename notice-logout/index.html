@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en" class="login-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <title>Notice – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-login">
+  <main class="page">
+    <div class="content">
+
+      <h1>
+        <span>Logged</span><br>
+        out
+      </h1>
+
+      <p>
+        You have been logged out.
+      </p>
+
+      <a class="btn" id="go" href="/">
+        Back to Home
+      </a>
+
+    </div>
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+  <script>
+    const allowed = {
+      politnavi: "/politnavi",
+      zitate: "/zitate"
+    };
+
+    const to = new URLSearchParams(location.search).get("to");
+
+    if (allowed[to]) {
+      fetch("/login/check", {
+        credentials: "same-origin",
+        redirect: "manual",
+        cache: "no-store"
+      })
+      .then(response => {
+        if (response.status === 204) {
+          location.replace(allowed[to]);
+        } else {
+          document.documentElement.classList.remove("login-pending");
+        }
+      })
+      .catch(() => {
+        document.documentElement.classList.remove("login-pending");
+      });
+    } else {
+      document.documentElement.classList.remove("login-pending");
+    }
+  </script>
+
+</body>
+</html>

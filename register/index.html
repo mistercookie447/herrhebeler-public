@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <meta name="robots" content="noindex">
+  <title>Create account – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-login">
+
+  <% include "/partials/back.html" %>
+
+  <main class="page">
+    <div class="content">
+
+      <h1>Create <span>account</span></h1>
+
+      <form id="register-form" class="form">
+        <input name="invite" type="text" placeholder="Invite code" aria-label="Invite code" autocomplete="off" required>
+        <input name="username" type="text" placeholder="Choose a username" aria-label="Username" autocomplete="username" required>
+        <input name="password" type="password" placeholder="Choose a password (10+ characters)" aria-label="Password" autocomplete="new-password" minlength="10" required>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Create account</button>
+      </form>
+
+      <p class="account-note">
+        <a class="link-btn" id="login-link" href="/login">Already have an account? Log in</a>
+      </p>
+
+    </div>
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+  <script>
+    const to = new URLSearchParams(location.search).get("to");
+
+    function target() {
+      const legacy = { politnavi: "/politnavi", zitate: "/zitate" };
+      if (legacy[to]) return legacy[to];
+      if (to && /^\/(?![\/\\])/.test(to)) return to;
+      try {
+        const u = new URL(to);
+        if (u.protocol === "https:" && u.hostname === "admin.herrhebeler.de") return u.href;
+      } catch {}
+      return "/";
+    }
+
+    if (to) document.getElementById("login-link").href += "?to=" + encodeURIComponent(to);
+
+    const form = document.getElementById("register-form");
+    const error = form.querySelector(".form-error");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      error.hidden = true;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch("/login/register", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        if (response.ok) { location.replace(target()); return; }
+        const result = await response.json().catch(() => ({}));
+        error.textContent = result.error || "Something went wrong.";
+      } catch {
+        error.textContent = "Could not reach the server.";
+      }
+      error.hidden = false;
+      button.disabled = false;
+    });
+  </script>
+
+</body>
+</html>

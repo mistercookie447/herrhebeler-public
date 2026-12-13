@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" class="login-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <title>Log in – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-login">
+
+  <% include "/partials/back.html" %>
+
+  <main class="page">
+    <div class="content">
+
+      <h1 id="title">
+        <span>Log</span> in
+      </h1>
+
+      <form id="login-form" class="form">
+        <input name="username" type="text" placeholder="Username" aria-label="Username" autocomplete="username" required>
+        <input name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit">Log in</button>
+      </form>
+
+      <p class="modes">
+        <a class="link-btn" id="register-link" href="/register">Have an invite code?</a>
+        <a class="link-btn" id="forgot-link" href="/forgot-password">Forgot password?</a>
+      </p>
+
+    </div>
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const to = params.get("to");
+
+    function target() {
+      const legacy = { politnavi: "/politnavi", zitate: "/zitate" };
+      if (legacy[to]) return legacy[to];
+      if (to && /^\/(?![\/\\])/.test(to)) return to;
+      try {
+        const u = new URL(to);
+        if (u.protocol === "https:" && u.hostname === "admin.herrhebeler.de") return u.href;
+      } catch {}
+      return "/";
+    }
+
+    const ready = () => document.documentElement.classList.remove("login-pending");
+
+    if (to) {
+      document.getElementById("title").innerHTML = "<span>Restricted</span><br>Area";
+      document.title = "Restricted – Herr Hebeler";
+      const suffix = "?to=" + encodeURIComponent(to);
+      document.getElementById("register-link").href += suffix;
+      document.getElementById("forgot-link").href += suffix;
+
+      fetch("/login/check", { credentials: "same-origin", cache: "no-store" })
+        .then(r => r.status === 204 ? location.replace(target()) : ready())
+        .catch(ready);
+    } else {
+      ready();
+    }
+
+    const form = document.getElementById("login-form");
+    const error = form.querySelector(".form-error");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      error.hidden = true;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch("/login/password", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        if (response.ok) { location.replace(target()); return; }
+        const result = await response.json().catch(() => ({}));
+        error.textContent = result.error || "Something went wrong.";
+      } catch {
+        error.textContent = "Could not reach the server.";
+      }
+      error.hidden = false;
+      button.disabled = false;
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Countdowns — Herrhebeler</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style>
+        .countdown-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .countdown-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(150px, 26vw, 240px);
+            aspect-ratio: 4 / 3;
+            padding: 1rem;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            transition: border-color .2s, background .2s, transform .2s;
+        }
+
+        .countdown-links img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* keep every tile at its box size, whatever the image's own size is */
+        .countdown-links a {
+            box-sizing: border-box;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* logos: smaller than the tile so they have room around them */
+        .countdown-links a.logo img {
+            width: 75%;
+            height: 75%;
+            max-width: 75%;
+            max-height: 75%;
+            object-fit: contain;
+        }
+
+        /* pixel art: keep edges sharp when the browser scales it */
+        .countdown-links img.pixel {
+            image-rendering: pixelated;
+        }
+
+        /* tall sprite: stand it on the bottom edge of the button and let it fill the height */
+        .countdown-links a.tall {
+            align-items: flex-end;
+            padding-top: .6rem;
+            padding-bottom: 0;
+        }
+
+        .countdown-links a.tall img {
+            height: 90%;
+            width: auto;
+            max-height: 90%;
+            object-fit: contain;
+            object-position: bottom;
+            align-self: flex-end;
+        }
+
+        .countdown-links a:hover,
+        .countdown-links a:focus-visible {
+            border-color: var(--accent);
+            background: var(--bg);
+            transform: translateY(-3px);
+            outline: none;
+        }
+    </style>
+</head>
+
+<body class="page-error page-soon">
+
+    <% include "/partials/back.html" %>
+
+    <main class="page">
+        <div class="content">
+            <h1>Countdowns</h1>
+
+            <nav class="countdown-links" aria-label="Countdowns">
+                <a href="/countdown/smp">
+                    <img src="/countdown/smp/hebeler_smp.svg" alt="">
+                </a>
+                <a href="/countdown/gta6">
+                    <img src="/assets/images/countdown/vi.png" alt="">
+                </a>
+                <a class="tall" href="/countdown/xmas" data-christmas-hub-link>
+                    <img class="pixel" src="/assets/images/countdown/xmas.png" alt="">
+                </a>
+                <a class="logo" href="/countdown/hlx">
+                    <img src="/assets/images/countdown/hl3.svg" alt="">
+                </a>
+                <a href="/countdown/weekend" data-weekend-hub-link>
+                    <img src="/assets/images/countdown/weekend.png" alt="">
+                </a>
+            </nav>
+        </div>
+    </main>
+
+    <% include "/partials/footer.html" %>
+
+    <script src="/countdown/shared.js" defer></script>
+</body>
+</html>

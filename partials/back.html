@@ -1,0 +1,48 @@
+
+<div class="site-navigation">
+  <a class="site-back" id="site-back" href="/" aria-label="Go back">
+    <svg viewBox="8 8 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M16.76 9.36 15.7 8.3 8 16l7.7 7.7 1.06-1.06-5.89-5.89H24v-1.5H10.87z"/>
+    </svg>
+    <span>Back</span>
+  </a>
+
+  <a class="site-back" id="site-home" href="https://www.herrhebeler.de/" aria-label="Go to homepage" hidden>
+    <svg viewBox="8 8 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M16 8 8 15h2v8h5v-5h2v5h5v-8h2z"/>
+    </svg>
+    <span>Home</span>
+  </a>
+</div>
+
+<script>
+(() => {
+  const back = document.getElementById("site-back");
+  const home = document.getElementById("site-home");
+
+  let previousPage = null;
+
+  try {
+    if (document.referrer) {
+      const referrer = new URL(document.referrer);
+
+      if (referrer.origin === window.location.origin) {
+        previousPage = referrer;
+      }
+    }
+  } catch {}
+
+  const cameFromHome = previousPage &&
+    (previousPage.pathname === "/" ||
+     previousPage.pathname === "/index.html");
+
+  home.hidden = !previousPage || cameFromHome;
+
+  back.addEventListener("click", (event) => {
+    if (window.history.length > 1 && previousPage) {
+      event.preventDefault();
+      window.history.back();
+    }
+  });
+})();
+</script>

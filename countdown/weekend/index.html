@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekend Countdown</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #111;
+      color: white;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .countdown {
+      padding: 2rem;
+    }
+
+    .timer {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      font-size: clamp(2rem, 8vw, 5rem);
+      font-weight: 700;
+    }
+
+    .unit {
+      display: grid;
+      gap: .3rem;
+    }
+
+    .label {
+      font-size: .8rem;
+      opacity: .65;
+      text-transform: uppercase;
+    }
+
+    #weekend-message {
+      font-size: clamp(2rem, 8vw, 5rem);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="countdown" data-countdown="weekend">
+    <h1>Weekend Countdown</h1>
+
+    <div class="timer" data-countdown-timer>
+      <div class="unit">
+        <span data-days>00</span>
+        <span class="label">Days</span>
+      </div>
+      <div class="unit">
+        <span data-hours>00</span>
+        <span class="label">Hours</span>
+      </div>
+      <div class="unit">
+        <span data-minutes>00</span>
+        <span class="label">Minutes</span>
+      </div>
+      <div class="unit">
+        <span data-seconds>00</span>
+        <span class="label">Seconds</span>
+      </div>
+    </div>
+
+    <div id="weekend-message" data-countdown-message hidden></div>
+  </main>
+
+  <script src="/countdown/shared.js" defer></script>
+</body>
+</html>

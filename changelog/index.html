@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <title>Changelog – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-legal page-changelog">
+
+  <% include "/partials/back.html" %>
+
+  <main>
+
+    <h1><span>Changelog</span></h1>
+    <p>What changed on this site, newest first.</p>
+
+    <div id="entries">
+      <p id="status">Loading...</p>
+    </div>
+
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+  <script>
+    (async () => {
+      const list = document.getElementById("entries");
+      const status = document.getElementById("status");
+
+      try {
+        const response = await fetch("/changelog/changelog.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const entries = await response.json();
+        if (!Array.isArray(entries)) throw new Error("Not a list");
+
+        entries.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        status.remove();
+
+        if (entries.length === 0) {
+          list.textContent = "Nothing here yet.";
+          return;
+        }
+
+        for (const entry of entries) {
+          const article = document.createElement("article");
+          article.className = "entry";
+
+          const time = document.createElement("time");
+          time.textContent = String(entry.date || "");
+
+          const title = document.createElement("h2");
+          title.textContent = String(entry.title || "");
+
+          const text = document.createElement("p");
+          text.textContent = String(entry.text || "");
+
+          article.append(time, title, text);
+          list.append(article);
+        }
+      } catch {
+        status.textContent = "The changelog could not be loaded.";
+      }
+    })();
+  </script>
+
+</body>
+</html>

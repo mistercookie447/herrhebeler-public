@@ -1,0 +1,22 @@
+[
+  {
+    "date": "2026-11-29",
+    "title": "Account page and profile pictures",
+    "text": "Click your username to open your account. You can set or remove a profile picture there and change your password on its own page."
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Register and forgot password pages",
+    "text": "Accounts are created with an invite code on /register, and forgotten passwords are reset with a one-time code on /forgot-password. Password fields now have a show/hide eye."
+  },
+  {
+    "date": "2026-11-28",
+    "title": "New login",
+    "text": "Logging in no longer goes through Discord. You now have a normal username and password, and you stay logged in for 30 days, even when the server restarts."
+  },
+  {
+    "date": "2026-11-27",
+    "title": "Privacy policy, imprint and notice",
+    "text": "The legal pages are now online and linked in the footer."
+  }
+]

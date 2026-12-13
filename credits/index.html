@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <meta name="description" content="Credits and acknowledgements for herrhebeler.de.">
+  <title>Credits - Herr Hebeler</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="page-legal">
+<% include "/partials/back.html" %>
+
+<main>
+  <h1><span>Credits</span> & Acknowledgements</h1>
+
+  <div class="notice">
+    This page acknowledges the people, projects, software and services
+    that helped make this website and its associated services possible.
+  </div>
+
+  <h2>Assets</h2>
+
+  <p>
+    <strong><a href="https://contentwarning.wiki.gg/wiki/Snail" target="_blank" rel="noopener noreferrer">Snail</a></strong><br>
+    Creature from the 2024 multiplayer horror game "Content Warning"
+    by Landfall Games AB. Used as the Discord server profile picture
+    and website favicon.
+  </p>
+
+  <p>
+    <strong><a href="https://brand.mozilla.com/" target="_blank" rel="noopener noreferrer">Mozilla Icon Library</a></strong><br>
+    Source of icons used on the website.
+  </p>
+
+  <p>
+    <strong><a href="https://floriankarsten.github.io/space-grotesk/" target="_blank" rel="noopener noreferrer">Space Grotesk</a></strong><br>
+    Typeface licensed under the
+    <a href="https://scripts.sil.org/OFL/" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>.
+  </p>
+
+  <h2>Software and infrastructure</h2>
+
+  <p>
+    <strong><a href="https://ubuntu.com/" target="_blank" rel="noopener noreferrer">Ubuntu</a></strong><br>
+    Server operating system. The host server runs Ubuntu 22.04 LTS.
+  </p>
+
+  <p>
+    <strong><a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer">Docker</a></strong><br>
+    Containerization platform used to run and isolate the website's
+    applications and services.
+  </p>
+
+  <p>
+    <strong><a href="https://docs.docker.com/compose/" target="_blank" rel="noopener noreferrer">Docker Compose</a></strong><br>
+    Used to define, configure and manage the multi-container
+    application environment.
+  </p>
+
+  <p>
+    <strong><a href="https://caddyserver.com/" target="_blank" rel="noopener noreferrer">Caddy</a></strong><br>
+    Official Caddy Docker image used as the web server and reverse proxy.
+    Also handles automatic HTTPS certificate management and HTTP to
+    HTTPS redirects.
+  </p>
+
+  <p>
+    <strong><a href="https://alpinelinux.org/" target="_blank" rel="noopener noreferrer">Alpine Linux</a></strong><br>
+    Lightweight Linux distribution used as the base operating system
+    for the Node.js application containers.
+  </p>
+
+  <p>
+    <strong><a href="https://www.debian.org/" target="_blank" rel="noopener noreferrer">Debian</a></strong><br>
+    Debian 12 (Bookworm) is used as the base operating system
+    for the radio container.
+  </p>
+
+  <p>
+    <strong><a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer">Node.js</a></strong><br>
+    JavaScript runtime used by the website's backend applications,
+    administration panel, Discord bot, file-sharing service
+    and other services.
+  </p>
+
+  <p>
+    <strong><a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python</a></strong><br>
+    Programming language and runtime available on the host server.
+  </p>
+
+  <p>
+    <strong><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer">Git</a></strong><br>
+    Distributed version control system used for software development.
+  </p>
+
+  <h2>JavaScript dependencies</h2>
+
+  <p>
+    The following open-source packages are used by the project's
+    Node.js applications. Versions shown for the Discord bot and
+    file-sharing service reflect the installed application dependencies.
+  </p>
+
+  <h3>Discord bot</h3>
+
+  <p>
+    <strong><a href="https://discord.js.org/" target="_blank" rel="noopener noreferrer">discord.js</a> (14.28.1)</strong><br>
+    Library for interacting with the Discord API, including
+    bot functionality and Discord events.
+  </p>
+
+  <h3>File-sharing service</h3>
+
+  <p>
+    <strong><a href="https://github.com/tus/tus-node-server" target="_blank" rel="noopener noreferrer">@tus/server</a> (2.4.7)</strong><br>
+    Resumable upload server implementation using the tus protocol.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/tus/tus-node-server" target="_blank" rel="noopener noreferrer">@tus/file-store</a> (2.1.2)</strong><br>
+    File storage backend for tus resumable uploads.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/sindresorhus/file-type" target="_blank" rel="noopener noreferrer">file-type</a> (20.5.0)</strong><br>
+    Detects file types by examining their binary signatures.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/image-size/image-size" target="_blank" rel="noopener noreferrer">image-size</a> (2.3.0)</strong><br>
+    Determines the dimensions of image files.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/Borewit/music-metadata" target="_blank" rel="noopener noreferrer">music-metadata</a> (11.16.1)</strong><br>
+    Reads metadata and information from audio files.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/thejoshwolfe/yauzl" target="_blank" rel="noopener noreferrer">yauzl</a> (3.4.0)</strong><br>
+    ZIP archive reading library for Node.js.
+  </p>
+
+  <p>
+    <strong><a href="https://pdf-lib.js.org/" target="_blank" rel="noopener noreferrer">pdf-lib</a> (1.17.1)</strong><br>
+    JavaScript library for creating, reading and modifying PDF documents.
+  </p>
+
+  <h3>Additional dependencies</h3>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/builders" target="_blank" rel="noopener noreferrer">@discordjs/builders</a></strong><br>
+    Utilities for constructing Discord API components.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/formatters" target="_blank" rel="noopener noreferrer">@discordjs/formatters</a></strong><br>
+    Formatting utilities for Discord messages.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/rest" target="_blank" rel="noopener noreferrer">@discordjs/rest</a></strong><br>
+    REST API implementation used by discord.js.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/websockets/ws" target="_blank" rel="noopener noreferrer">ws</a></strong><br>
+    WebSocket implementation for Node.js.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/sapphiredev/shapeshift" target="_blank" rel="noopener noreferrer">@sapphire/shapeshift</a></strong><br>
+    Runtime input validation utilities.
+  </p>
+
+  <p>
+    <strong><a href="https://lodash.com/" target="_blank" rel="noopener noreferrer">Lodash</a></strong><br>
+    JavaScript utility functions.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/discord-api-types" target="_blank" rel="noopener noreferrer">discord-api-types</a></strong><br>
+    Type definitions for the Discord API.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/collection" target="_blank" rel="noopener noreferrer">@discordjs/collection</a></strong><br>
+    Collection utilities used by discord.js.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/discord.js/tree/main/packages/ws" target="_blank" rel="noopener noreferrer">@discordjs/ws</a></strong><br>
+    WebSocket integration for Discord.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/sapphiredev/snowflake" target="_blank" rel="noopener noreferrer">@sapphire/snowflake</a></strong><br>
+    Snowflake ID utilities.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/sapphiredev/async-queue" target="_blank" rel="noopener noreferrer">@sapphire/async-queue</a></strong><br>
+    Asynchronous queue utilities.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/vladfrangu/async_event_emitter" target="_blank" rel="noopener noreferrer">@vladfrangu/async_event_emitter</a></strong><br>
+    Asynchronous event emitter implementation.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/microsoft/tslib" target="_blank" rel="noopener noreferrer">tslib</a></strong><br>
+    TypeScript runtime helper library.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/lodash/lodash" target="_blank" rel="noopener noreferrer">lodash.snakecase</a></strong><br>
+    String conversion utility for snake_case formatting.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/DefinitelyTyped/DefinitelyTyped" target="_blank" rel="noopener noreferrer">@types/ws</a></strong><br>
+    TypeScript definitions for the ws package.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/DefinitelyTyped/DefinitelyTyped" target="_blank" rel="noopener noreferrer">@types/node</a></strong><br>
+    TypeScript definitions for Node.js.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/nodejs/undici" target="_blank" rel="noopener noreferrer">undici</a></strong><br>
+    HTTP client implementation for Node.js.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/nodejs/undici" target="_blank" rel="noopener noreferrer">undici-types</a></strong><br>
+    TypeScript definitions for Undici.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/feross/fast-deep-equal" target="_blank" rel="noopener noreferrer">fast-deep-equal</a></strong><br>
+    Fast deep equality comparison utility.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/sindresorhus/magic-bytes.js" target="_blank" rel="noopener noreferrer">magic-bytes.js</a></strong><br>
+    Binary file signature detection utilities.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/isaacs/ts-mixer" target="_blank" rel="noopener noreferrer">ts-mixer</a></strong><br>
+    Class and mixin utilities for TypeScript.
+  </p>
+
+  <p>
+    <strong><a href="https://github.com/discordjs/discord.js/tree/main/packages/util" target="_blank" rel="noopener noreferrer">@discordjs/util</a></strong><br>
+    Utility package used by discord.js.
+  </p>
+
+  <h2>Services and integrations</h2>
+
+  <p>
+    <strong><a href="https://discord.com/" target="_blank" rel="noopener noreferrer">Discord</a></strong><br>
+    Community platform, Discord bot integration and account authentication.
+  </p>
+
+  <p>
+    <strong><a href="https://www.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a></strong><br>
+    Source of information used for the PolitNavi project.
+  </p>
+
+  <h2>Hosting and domains</h2>
+
+  <p>
+    <strong><a href="https://contabo.com/" target="_blank" rel="noopener noreferrer">Contabo</a></strong><br>
+    VPS hosting provider.
+  </p>
+
+  <p>
+    <strong><a href="https://www.checkdomain.de/" target="_blank" rel="noopener noreferrer">checkdomain.de</a></strong><br>
+    Domain registration and management.
+  </p>
+
+  <h2>Development tools</h2>
+
+  <p>
+    <strong><a href="https://termius.com/" target="_blank" rel="noopener noreferrer">Termius</a></strong><br>
+    SSH client used to connect to and manage the server.
+  </p>
+
+  <p>
+    <strong><a href="https://kate-editor.org/" target="_blank" rel="noopener noreferrer">Kate</a></strong><br>
+    Text and code editor used during development.
+  </p>
+
+  <p>
+    <strong><a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a></strong><br>
+    AI assistance by Anthropic, used for development and troubleshooting.
+  </p>
+
+</main>
+
+<% include "/partials/footer.html" %>
+</body>
+</html>

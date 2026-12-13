@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy – Herr Hebeler</title>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="page-legal">
+<% include "/partials/back.html" %>
+
+<main>
+
+<h1>Privacy <span>Policy</span></h1>
+<p>Last updated: December 3, 2026</p>
+
+<p>This explains what personal data is processed on <strong>herrhebeler.de</strong> and its subdomains, and what rights you have, under the GDPR and German data protection law.</p>
+
+<h2><span>1.</span> Who is responsible</h2>
+<p>
+  Mika Beckmann<br>
+  Vogelbeerweg 1<br>
+  52428 Jülich, Germany<br>
+  Email: mikabeckmann@icloud.com
+</p>
+<p>This is a private, non-commercial satire site and is not meant to be taken seriously.</p>
+
+<h2><span>2.</span> Hosting</h2>
+<p>The site runs on a server from Contabo GmbH, Aschauer Straße 32a, 81549 Munich, Germany, which processes data on my behalf under a data processing agreement. To deliver pages, the web server (Caddy) processes your IP address and request details (URL, browser type). I do not keep access logs; error messages may occasionally contain an IP address and URL and are used only to fix errors. Legal basis: Art. 6(1)(f) GDPR (a stable, secure website).</p>
+
+<h2><span>3.</span> Accounts and login</h2>
+<p>Members-only areas (Politnavi, quote archive, admin area) need an account. There is no open registration: I create accounts or hand out single-use invite codes.</p>
+<ul>
+  <li>Stored per account: username, role (member or editor), creation date, and your password as a salted scrypt hash. I can't read it, only set a new one.</li>
+  <li>Optional: a profile picture you upload, shown only to logged-in members.</li>
+  <li>Invite codes and one-hour password reset codes are stored only as hashes, with their dates and whether they were used.</li>
+</ul>
+<p>Login happens on my own server over an encrypted connection, with no external service involved. Failed attempts are counted per IP address and username for 15 minutes, in server memory only.</p>
+<p>Legal basis: Art. 6(1)(b) GDPR (the account), Art. 6(1)(f) GDPR (protecting the login) and Art. 6(1)(a) GDPR (profile picture, by uploading it). Accounts are kept until you ask me to delete them; you can replace or remove your picture at any time.</p>
+
+<section id="privacy-sections-highlight">
+<h2 id="cookies"><span>4.</span> Cookies and local storage</h2>
+<p>No advertising or third-party tracking cookies are used. The site stores:</p>
+<ul>
+  <li><strong>hh_session</strong> keeps you logged in (account ID, username, editor flag, signed against tampering). Valid for 30 days or until logout, on herrhebeler.de and its subdomains.</li>
+  <li><strong>hh_dlink</strong>, <strong>hh_slink</strong>, <strong>hh_stlink</strong> are random anti-forgery values set only while you connect a Discord, Spotify or Steam account (section 7). Valid for 10 minutes at most.</li>
+  <li><strong>herrhebeler_visitor_id</strong> is a random ID in your browser's local storage (not a cookie) that lets the visitor statistics (section 5) recognise your browser. It stays until you clear it.</li>
+</ul>
+<p>The cookies are technically necessary (§ 25(2) No. 2 TDDDG; Art. 6(1)(f) GDPR).</p>
+
+<h2 id="visitor-statistics"><span>5.</span> Visitor statistics</h2>
+<p>A simple statistics tool on my own server shows me how the site is used, visible only to me in the admin area. Nothing goes to external analytics providers. A script (analytics.js) in the shared page footer reports each page view; pages without the footer aren't counted. Stored per visit:</p>
+<ul>
+  <li>page, date and time</li>
+  <li>the random visitor ID (section 4), to count unique visitors</li>
+  <li>browser and device type (e.g. Firefox on desktop), derived from your user agent. The user agent itself and your IP address are not stored.</li>
+</ul>
+<p>If you are logged in, the visit is also linked to your account ID and username, plus when I first and last saw you. Through the visitor ID, earlier logged-out visits can in principle be tied to your account too.</p>
+<p>Legal basis: Art. 6(1)(f) GDPR (knowing what is used, finding errors). All statistics data is deleted automatically every New Year's Eve at midnight (German time), so it is kept for one calendar year at most. You can object at any time (section 9).</p>
+</section>
+
+<h2><span>6.</span> Content about people</h2>
+<ul>
+  <li><strong>Politnavi:</strong> a chart placing people relative to German parties, which can reveal political opinions (special category data, Art. 9 GDPR). Shown only for people who agreed, and only to logged-in members. Legal basis: explicit consent, Art. 9(2)(a) and 6(1)(a) GDPR.</li>
+  <li><strong>Quote archive ("Zitate"):</strong> out-of-context quotes with a name or nickname, visible only to logged-in members. Legal basis: Art. 6(1)(a) GDPR (consent) or 6(1)(f) GDPR (private use among friends).</li>
+</ul>
+<p>You can withdraw consent at any time and ask for any entry about you to be changed or removed. Write to the address above or message me on Discord.</p>
+
+<h2 id="connected-accounts"><span>7.</span> Connected accounts (Discord, Spotify, Steam)</h2>
+<p>On your account page you can optionally connect these accounts. Nothing is connected automatically. You sign in on the provider's own site and I never see your password. Nothing is loaded from these services just by visiting a page, and fonts are served from this site.</p>
+<ul>
+  <li><strong>Discord</strong> (Discord Inc.): with the permissions <em>identify</em> and <em>guilds.members.read</em>, I store your user ID and username, whether you are in my server and hold the admin role, the connection date, and the tokens Discord issues. Refreshed whenever you open your account page.</li>
+  <li><strong>Spotify</strong> (Spotify AB): I store your user ID, display name, connection date and tokens. When you view or download your Spotify data, I fetch it (profile, playlists and tracks where Spotify allows, saved items, followed artists, top items, recently played, current playback, devices, queue) and cache it for up to 15 minutes. Shown only to you. Playback control is requested but not used.</li>
+  <li><strong>Steam</strong> (Valve Corporation): login only reveals your public SteamID, which I store with your public profile name and connection date. If enabled, I also fetch what your Steam privacy settings make public (profile, bans, level, badges, games and playtime, friends list with public names, groups, achievements), cached up to 15 minutes, shown only to you, also as a download.</li>
+</ul>
+<p>Discord and Spotify tokens are stored encrypted (AES-256-GCM), with the key kept apart from the database, and are never sent to your browser. I do not publish any of this data. Clicking Disconnect deletes the connection, tokens and cached data; you can also revoke access with the provider. Steam grants no ongoing access.</p>
+<p>Legal basis: Art. 6(1)(a) GDPR (consent). The providers process data under their own policies and may transfer it outside the EU (Discord Inc. and Valve Corporation are US-based).</p>
+
+<h2 id="discord-bot"><span>8.</span> Discord server statistics (bot)</h2>
+<p>My Discord server has a bot that counts activity for fun among friends. It does not read or store what you write, and it is separate from the website login. Per member and day it stores, by Discord user ID on my own server:</p>
+<ul>
+  <li>message counts per channel (no content, attachments or recipients)</li>
+  <li>voice time per channel, including time muted, deafened, streaming or with camera on</li>
+  <li>reactions added</li>
+  <li>if enabled, when you joined or left the server</li>
+</ul>
+<p>Server members can see these counts via <em>/stats</em> and a public <em>/leaderboard</em>. They are not shown on this website. Opt out any time with <em>/stats-optout</em>: it deletes everything stored about you and stops tracking until you run the command again. Otherwise the data is kept until you opt out or ask for deletion.</p>
+<p>Legal basis: Art. 6(1)(f) GDPR (friendly statistics on a private server). You can object at any time and your data will be deleted. Discord Inc. (USA) processes data on its platform under its own policy.</p>
+
+<h2><span>9.</span> Your rights and contact</h2>
+<p>You have the right to access (Art. 15 GDPR), rectification (16), erasure (17), restriction (18), portability (20), objection to processing based on legitimate interests (21), and to withdraw consent at any time (7(3)). To use them, or for any other question, email me (section 1) or message me on Discord. I use what you send only to answer you and delete it once the matter is settled, unless I must keep it (Art. 6(1)(f) or (b) GDPR).</p>
+<p>You may also complain to the responsible authority:</p>
+<p>
+  Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen<br>
+  Kavalierstraße 2–4, 40213 Düsseldorf, Germany<br>
+  <a href="https://www.ldi.nrw.de">www.ldi.nrw.de</a>
+</p>
+<p>If the site changes, this policy will be updated; the date at the top shows the latest version.</p>
+
+</main>
+
+<% include "/partials/footer.html" %>
+
+<script id="privacy-section-highlight-script">
+(() => {
+  if (location.hash !== "#cookies" &&
+      location.hash !== "#visitor-statistics") return;
+
+  window.addEventListener("load", () => {
+    const section = document.getElementById("privacy-sections-highlight");
+    if (!section) return;
+
+    section.classList.remove("privacy-highlight");
+    void section.offsetWidth;
+    section.classList.add("privacy-highlight");
+
+    const target = document.getElementById("cookies");
+    if (target) {
+      const top = target.getBoundingClientRect().top + window.scrollY - 50;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

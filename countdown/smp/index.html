@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SMP Countdown</title>
+    <style>
+        @font-face {
+            font-family: Minecraft;
+            src: url("Minecraft-Seven_v2.woff2") format("woff2");
+        }
+
+        :root {
+            /* 1 = untouched. Raise it (e.g. 1.3) if bg.png still looks darker than the original */
+            --bg-brightness: 1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Minecraft, monospace;
+            color: white;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: url("bg.webp");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            filter: brightness(var(--bg-brightness));
+        }
+
+        .back {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            color: white;
+            text-decoration: none;
+            line-height: 0;
+        }
+
+        .back svg {
+            display: block;
+            width: 27px;
+            height: auto;
+        }
+
+        .stack {
+            position: absolute;
+            bottom: 10vh;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(12px, 3vh, 32px);
+            width: 100%;
+        }
+
+        #logo {
+            width: clamp(260px, 50vw, 800px);
+            max-height: 55vh;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #countdown {
+            display: flex;
+            gap: clamp(4px, 1.5vw, 18px);
+            white-space: nowrap;
+            font-size: clamp(20px, 6vw, 64px);
+            line-height: 1;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        ::selection {
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+    <a class="back" href="/countdown" aria-label="Back">
+        <svg viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="currentColor" d="M3 0h1v1H3zM2 1h1v1H2zM1 2h1v1H1zM0 3h9v1H0zM1 4h1v1H1zM2 5h1v1H2zM3 6h1v1H3z"/>
+        </svg>
+    </a>
+
+    <div class="stack">
+        <img id="logo" src="hebeler_smp.svg" alt="SMP logo" onerror="this.style.display='none'">
+
+        <main id="countdown">
+            <span id="days">00</span>:<span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+        </main>
+    </div>
+
+    <script>
+        const target = new Date("2026-12-05T11:30:00Z").getTime();
+
+        function update() {
+            const remaining = Math.max(0, target - Date.now());
+            document.getElementById("days").textContent = String(Math.floor(remaining / 86400000)).padStart(2, "0");
+            document.getElementById("hours").textContent = String(Math.floor(remaining % 86400000 / 3600000)).padStart(2, "0");
+            document.getElementById("minutes").textContent = String(Math.floor(remaining % 3600000 / 60000)).padStart(2, "0");
+            document.getElementById("seconds").textContent = String(Math.floor(remaining % 60000 / 1000)).padStart(2, "0");
+        }
+
+        update();
+        setInterval(update, 1000);
+    </script>
+</body>
+</html>

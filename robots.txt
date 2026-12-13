@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /login/
+Disallow: /politnavi
+Disallow: /zitate
+Disallow: /soon
+
+Sitemap: https://www.herrhebeler.de/sitemap.xml

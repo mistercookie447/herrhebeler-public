@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>Kauderwelsch</title>
+<meta name="description" content="Kauderwelsch: illustrations and the short stories behind them.">
+<link rel="icon" type="image/svg+xml" href="assets/vectors/Logo.svg">
+<link rel="stylesheet" href="assets/fonts/google.css">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="loader"><p>Gathering nonsense</p></div>
+<canvas id="snow"></canvas>
+<div id="switch"><button data-mode="dark">Dark</button><button data-mode="light">Light</button><button data-mode="jolly">Jolly</button></div>
+<div id="buttons">
+  <a id="back" href="https://www.herrhebeler.de/"><span>Back</span></a>
+  <a href="https://www.herrhebeler.de/">Home</a>
+</div>
+<header><a href="/"><img src="assets/vectors/Logo.svg" alt=""><h1>Kauderwelsch</h1></a></header>
+<main></main>
+<footer>
+  <p>what</p>
+  <p><a href="https://www.herrhebeler.de/privacy">Privacy Policy</a><button type="button" id="hh-cookie-settings">Reset Cookie Consent</button><a href="https://www.herrhebeler.de/imprint">Imprint</a><a href="https://www.herrhebeler.de/notice">Notice</a><a href="https://www.herrhebeler.de/credits">Credits</a><a class="get-firefox" href="https://www.herrhebeler.de/firefox">Download Firefox</a><a id="admin-link" hidden href="https://www.youtube.com/@ifknlvnoise">YouTube</a></p>
+</footer>
+<dialog id="hh-cookie-dialog">
+  <h2>want a cookie? :D</h2>
+  <p>Used for analytics, see more info <a href="https://www.herrhebeler.de/privacy/#cookies">here</a>.<br>Consent can always be reset using the link in the footer :)</p>
+  <button type="button" data-choice="accepted">hell yeah</button>
+  <button type="button" data-choice="rejected">nope</button>
+  <button type="button" id="hh-cookie-close">later</button>
+</dialog>
+<div id="player" hidden><button id="play" type="button" aria-label="Play music"></button><input id="volume" type="range" min="0" max="100" value="50" aria-label="Volume"></div>
+<audio id="music" loop preload="none" src="assets/music/Last%20Keygen.mp3"></audio>
+
+<script src="app.js"></script><script src="/assets/js/analytics.js?v=2"></script><script src="editor.js?v=2"></script>
+</body>
+</html>

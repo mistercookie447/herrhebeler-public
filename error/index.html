@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#191919">
+  <title><% placeholder "http.error.status_code" %> <% placeholder "http.error.status_text" %> – Herr Hebeler</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+
+<body class="page-error">
+
+  <% if ne (placeholder "http.error.status_code") "503" %>
+    <% include "/partials/back.html" %>
+  <% end %>
+
+  <main class="page">
+    <div class="content">
+      <h1><% placeholder "http.error.status_code" %> <% placeholder "http.error.status_text" %></h1>
+      <% if eq (placeholder "http.error.status_code") "401" %>
+        <p><a href="https://www.herrhebeler.de/login/?to=<% urlquery (printf "%s://%s%s" (placeholder "http.request.scheme") (placeholder "http.request.host") (placeholder "http.request.orig_uri")) %>">Log in</a></p>
+      <% end %>
+    </div>
+  </main>
+
+  <% include "/partials/footer.html" %>
+
+</body>
+</html>
