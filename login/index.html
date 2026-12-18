@@ -22,15 +22,16 @@
       </h1>
 
       <form id="login-form" class="form">
-        <input name="username" type="text" placeholder="Username" aria-label="Username" autocomplete="username" required>
+        <input name="username" type="text" placeholder="Username or email" aria-label="Username or email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         <input name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
         <p class="form-error" role="alert" hidden></p>
         <button class="btn" type="submit">Log in</button>
       </form>
 
+      <p class="account-note" id="forgot-msg" role="status" style="display:none"></p>
+
       <p class="modes">
-        <a class="link-btn" id="register-link" href="/register">Have an invite code?</a>
-        <a class="link-btn" id="forgot-link" href="/forgot-password">Forgot password?</a>
+        <a class="link-btn" id="forgot-link" href="#">Forgot password?</a>
       </p>
 
     </div>
@@ -58,9 +59,6 @@
     if (to) {
       document.getElementById("title").innerHTML = "<span>Restricted</span><br>Area";
       document.title = "Restricted – Herr Hebeler";
-      const suffix = "?to=" + encodeURIComponent(to);
-      document.getElementById("register-link").href += suffix;
-      document.getElementById("forgot-link").href += suffix;
 
       fetch("/login/check", { credentials: "same-origin", cache: "no-store" })
         .then(r => r.status === 204 ? location.replace(target()) : ready())
@@ -75,6 +73,7 @@
     form.addEventListener("submit", async event => {
       event.preventDefault();
       error.hidden = true;
+      document.getElementById("forgot-msg").style.display = "none";
       const button = form.querySelector("button");
       button.disabled = true;
       try {
@@ -92,6 +91,46 @@
       }
       error.hidden = false;
       button.disabled = false;
+    });
+
+    // Forgot password: uses whatever is in the first field (username or email).
+    const forgotLink = document.getElementById("forgot-link");
+    const forgotMsg = document.getElementById("forgot-msg");
+
+    forgotLink.addEventListener("click", async event => {
+      event.preventDefault();
+      error.hidden = true;
+      forgotMsg.style.display = "none";
+
+      const who = form.username.value.trim();
+      if (!who) {
+        error.textContent = "Type your username or email address in the first field, then click Forgot password again.";
+        error.hidden = false;
+        form.username.focus();
+        return;
+      }
+
+      forgotLink.style.pointerEvents = "none";
+      try {
+        const response = await fetch("/login/forgot-password", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: who })
+        });
+        if (response.ok) {
+          forgotMsg.textContent = "If that account has a confirmed email address, a reset link is on its way. It is valid for 1 hour. Check your spam folder too.";
+          forgotMsg.style.display = "";
+        } else {
+          const result = await response.json().catch(() => ({}));
+          error.textContent = result.error || "Something went wrong.";
+          error.hidden = false;
+        }
+      } catch {
+        error.textContent = "Could not reach the server.";
+        error.hidden = false;
+      }
+      forgotLink.style.pointerEvents = "";
     });
   </script>
 

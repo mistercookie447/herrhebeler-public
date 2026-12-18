@@ -23,10 +23,17 @@
       <form id="register-form" class="form">
         <input name="invite" type="text" placeholder="Invite code" aria-label="Invite code" autocomplete="off" required>
         <input name="username" type="text" placeholder="Choose a username" aria-label="Username" autocomplete="username" required>
+        <input name="email" type="email" placeholder="Email address" aria-label="Email address" autocomplete="email" required>
         <input name="password" type="password" placeholder="Choose a password (10+ characters)" aria-label="Password" autocomplete="new-password" minlength="10" required>
         <p class="form-error" role="alert" hidden></p>
         <button class="btn" type="submit">Create account</button>
       </form>
+
+      <div id="sent" style="display:none">
+        <p class="account-note">Almost there! We sent a confirmation link to <strong id="sent-to"></strong>. Open it to activate your account. The link is valid for 24 hours.</p>
+        <p class="account-note"><a class="link-btn" href="#" id="resend">Resend email</a></p>
+        <p class="account-note" id="resend-msg" style="display:none"></p>
+      </div>
 
       <p class="account-note">
         <a class="link-btn" id="login-link" href="/login">Already have an account? Log in</a>
@@ -56,6 +63,13 @@
     const form = document.getElementById("register-form");
     const error = form.querySelector(".form-error");
 
+    // [email-verification] personal invitation link: /register?invite=...
+    const invite = new URLSearchParams(location.search).get("invite");
+    if (invite) {
+      form.invite.value = invite;
+      history.replaceState(null, "", location.pathname + (to ? "?to=" + encodeURIComponent(to) : ""));
+    }
+
     form.addEventListener("submit", async event => {
       event.preventDefault();
       error.hidden = true;
@@ -68,7 +82,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(Object.fromEntries(new FormData(form)))
         });
-        if (response.ok) { location.replace(target()); return; }
+        if (response.ok) {
+          document.getElementById("sent-to").textContent = form.email.value;
+          form.style.display = "none";
+          document.getElementById("sent").style.display = "";
+          return;
+        }
         const result = await response.json().catch(() => ({}));
         error.textContent = result.error || "Something went wrong.";
       } catch {
@@ -76,6 +95,23 @@
       }
       error.hidden = false;
       button.disabled = false;
+    });
+  document.getElementById("resend").addEventListener("click", async event => {
+      event.preventDefault();
+      const msg = document.getElementById("resend-msg");
+      try {
+        const response = await fetch("/login/resend-verification", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: form.username.value, password: form.password.value })
+        });
+        const result = await response.json().catch(() => ({}));
+        msg.textContent = response.ok ? "Sent again. Check your inbox and spam folder." : (result.error || "Something went wrong.");
+      } catch {
+        msg.textContent = "Could not reach the server.";
+      }
+      msg.style.display = "";
     });
   </script>
 
